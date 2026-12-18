@@ -82,7 +82,7 @@
 <br>
 <select id="select_apotek"></select>
 <button onclick="function_apotek_search()">
-  ebay/amazon/walmart/whatever search
+  select_apotek
 </button>
 <br><br>
 <!--html_apotek_end-->
@@ -552,49 +552,50 @@ function open_url(input,url){
 
 //js_apotek_start
 
-const options_apotek = [
-  "apoteket",
-  "apotek_hjärtat",
-  "kronans_apotek",
-  "doz_apotek",
-  "apotea",
-  "meds",
-  "apohem",
-];
-
-const select_apotek = document.getElementById("select_apotek");
-options_apotek.forEach(o=>{
-  const opt=document.createElement("option");
-  opt.value=o;
-  opt.textContent=o;
-  select_apotek.appendChild(opt);
-});
-
-
 const configs_apotek = {
   "apoteket": {
-    part1: "https://www.apoteket.se/sok/?q="
+    part1: "https://www.apoteket.se/sok/?q=",
+    part3: '&sortBy=priceAsc'
   },
   "apotek_hjärtat": {
-    part1: "https://www.apotekhjartat.se/search?q="
+    part1: "https://www.apotekhjartat.se/search?q=",
+    part3: '&sortBy=Price'
   },
   "kronans_apotek": {
-    part1: "https://www.kronansapotek.se/hitta-produkter/?q="
+    part1: "https://www.kronansapotek.se/hitta-produkter/?q=",
+    part3: '&sort=PRICE_ASCENDING'
   },
   "doz_apotek": {
-    part1: "https://dozapotek.se/catalogsearch/result/?q="
+    part1: "https://dozapotek.se/catalogsearch/result/?q=",
+    part3: ''
   },
   "apotea": {
-    part1: "https://apotea.se"
+    part1: "https://www.apotea.se/sok?q=",
+    part3: ''
   },
   "meds": {
-    part1: "https://meds.se"
+    part1: "https://www.meds.se/sok/?q=",
+    part3: ''
   },
   "apohem": {
-    part1: "https://apohem.se"
+    part1: "https://www.apohem.se/sok?q=",
+    part3: ''
   }
 };
 
+const options_apotek = Object.keys(configs_apotek);
+
+const select_apotek = document.getElementById("select_apotek");
+const fragment_apotek = document.createDocumentFragment();
+
+options_apotek.forEach((o) => {
+  const opt = document.createElement("option");
+  opt.value = o;
+  opt.textContent = o;
+  fragment_apotek.appendChild(opt);
+});
+
+select_apotek.appendChild(fragment_apotek);
 
 function function_apotek_search(type = document.getElementById("select_apotek").value) {
   const input = document.getElementById("input_apotek").value.trim();
@@ -606,8 +607,8 @@ function function_apotek_search(type = document.getElementById("select_apotek").
   const url = part1 + encodeURIComponent(input) + part3;
   window.open(url, "_blank");
 }
-
 //js_apotek_end
+
 
 
 
@@ -622,6 +623,7 @@ const options_shopping = [
   "ebay_north_america_buy_it_now",
   "ebay_north_america_500_miles",
   "ebay_north_america_500_miles_best_offer",
+  "ebay_north_america_auction",
   "amazon_price_sort",
   "amazon_featured",
   "walmart_search",
@@ -640,6 +642,11 @@ options_shopping.forEach(o=>{
 });
 
 const configs_shopping = {
+
+
+
+
+
   ebay_north_america_low_to_high_price: {
     part1: 'https://www.ebay.com/sch/i.html?_nkw=',
     part3: '&_sacat=0&_from=R40&_sop=15&rt=nc&LH_PrefLoc=1'},
@@ -649,6 +656,9 @@ const configs_shopping = {
   ebay_north_america_not_auction: {
     part1: 'https://www.ebay.com/sch/i.html?_nkw=',
     part3: '&_sacat=0&_from=R40&_sop=15&LH_PrefLoc=1&rt=nc&LH_BIN=1'},
+  ebay_north_america_auction: {
+    part1: 'https://www.ebay.com/sch/i.html?_nkw=',
+    part3: '&_sacat=0&_from=R40&LH_Auction=1&rt=nc&LH_PrefLoc=3'},
   ebay_best_offer_north_america: {
     part1: 'https://www.ebay.com/sch/i.html?_dcat=11776&_fsrp=1&rt=nc&_from=R40&_nkw=',
     part3: '&_sacat=0&_sop=15&LH_PrefLoc=1&LH_BO=1'},
