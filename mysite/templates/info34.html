@@ -5,13 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
     #countdown_1{color:white;}
+    #countdown_2{color:white;}
+    #countdown_3{color:white;}
+    #countdown_4{color:white;}
+    #countdown_5{color:white;}
+    #countdown_6{color:white;}
+    #countdown_7{color:white;}
 
     *{font-size:20px;font-weight:bold;}
     select{width:200px;}
     input{width:200px;}
     html,body{height:100%;margin:0;}
 
-    body{background: url('/static/church.png') top left/contain repeat fixed;}
+    body{background: url('/static/rev.jpg') top left/contain repeat fixed;}
 
     p,h1,h2,h3,h4,h5,h6,span,a,li{background-color:white;}
     img{width:100px;height:auto;}
@@ -37,16 +43,6 @@
 
 <br>
 
-<!--
-
-<div id="div_mp3s">
-  {% for file in files %}
-    <b>{{ file }}</b>
-    <audio controls src="{{ url_for('static', filename='mp3s/'+file) }}"></audio>
-  {% endfor %}
-</div>
-
--->
 
 <div id="tradingview_abc123" style="height:400px;"></div>
 
@@ -96,9 +92,11 @@
 <br>
 
 <button id="book_stuff">book_stuff</button>
+
 <button id="browse">browse</button>
 
 <br><br>
+
 
 <div>
   <select id="select_link">
@@ -119,60 +117,52 @@ max 150 words..
 
 -->
 
+
+
 <textarea id="input_search" placeholder="chat/bing/youtube/wiki" rows="4" style="height: 80px;"></textarea>
 <br>
 <select id="select_search"></select>
+
+
+
 <button onclick="goToSite()">Go</button>
+
+
 
 <br><br>
 
 <input type="text" id="input_used" placeholder="fb marketplace/craigslist/local ebay">
 <button onclick="open_used()">fb marketplace/craigslist/local ebay</button>
-
 <br><br>
 
 
-ebay/amazon search
-
+<!--html_apotek_start-->
+<input  type="text"
+        id="input_apotek"
+        placeholder="input_apotek">
 <br>
+<select id="select_apotek"></select>
+<button onclick="function_apotek_search()">
+  ebay/amazon/walmart/whatever search
+</button>
+<br><br>
+<!--html_apotek_end-->
 
+
+
+
+<!--html_shopping_start-->
 <input  type="text"
         id="input_shopping_search"
-        placeholder="ebay/amazon search"
->
-
+        placeholder="ebay/amazon input">
 <br>
-
-<select id="shop_dropdown">
-
-  <option value="ebay_north_america_low_to_high_price">ebay_north_america_low_to_high_price</option>
-  <option value="ebay_north_america_best_offer">ebay_north_america_best_offer</option>
-
-  <option value="ebay_best_offer_north_america">ebay_north_america_best_offer</option>
-  <option value="ebay_north_america_not_auction">ebay_north_america_buy_it_now</option>
-  <option value="ebay_500_miles">ebay_north_america_500_miles</option>
-  <option value="ebay_best_offer_500_miles">ebay_north_america_500_miles_best_offer</option>
-  <option value="amazon_price_sort">amazon_price_sort</option>
-  <option value="amazon_featured">amazon_featured</option>
-
-  https://www.amazon.com/s?k=20v+battery
-
-  <option value="walmart_search">walmart_search</option>
-  <option value="lowes_search">lowes_search</option>
-  <option value="home_depot_search">home_depot_search</option>
-  <option value="deutsch_ebay">deutsch_ebay</option>
-  <option value="deutsch_amazon">deutsch_amazon</option>
-
-
-</select>
-
-<button onclick="run_selected_search()">
-  Search
+<select id="select_shopping"></select>
+<button onclick="function_shopping_search()">
+  ebay/amazon/walmart/whatever search
 </button>
-
-
-
 <br><br>
+<!--html_shopping_end-->
+
 
 
 
@@ -194,40 +184,11 @@ ebay/amazon search
   <input type="text" id="input_nonprofit" placeholder="nonprofit_lookup" />
   <button onclick="open_nonprofit()">nonprofit_lookup</button>
 </div>
-
 <br>
-
-
-
 <select id="coq10_best_offer"><option value="">best coq10</option></select>
 
+<div id="countdowns_container"></div>
 <br><br>
-
-<!--
-
-<div id="div_logins"></div>
-
--->
-
-
-
-<div id="countdown_1"></div>
-
-<br><br>
-
-<div id="countdown_2"></div>
-
-
-
-
-
-    <br><br>
-
-    <!-- HTML5 Audio Controls -->
-
-
-
-
 
 
 <div id="video" style="display:none; margin-top:20px;">
@@ -241,12 +202,13 @@ ebay/amazon search
     allowfullscreen>
   </iframe>
 </div>
-
-
 </body>
+
+
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script>
 
+//js_tradingview_start
 
 function setNextFriday(){
 const today=new Date();
@@ -274,68 +236,64 @@ generateURL();
 }
 window.onload=setNextFriday;
 
+//js_tradingview_end
 
 
+//js_countdown_start
 
-
-/*
-
-function playVideo() {
-    document.getElementById("video").style.display = "block";
-}
-        const selectElement = document.getElementById('audioSelect');
-        const audioPlayer = document.getElementById('audioPlayer');
-
-        // Listen for user changes on the dropdown
-        selectElement.addEventListener('change', function() {
-            const selectedTrack = this.value;
-
-            if (selectedTrack) {
-                // Assign the chosen file path to the audio source
-                audioPlayer.src = selectedTrack;
-                // Automatically play the music file
-                audioPlayer.play();
-            } else {
-                // Pause if the user chooses the default blank option
-                audioPlayer.pause();
-                audioPlayer.src = "";
-            }
-        });
-
-*/
-
-
-function run_selected_search() {
-
-  const selectedValue =
-    document.getElementById("shop_dropdown").value;
-
-  if (!selectedValue) return;
-
-  shop_search(selectedValue);
-}
-
-//countdown stuff
 const now = new Date();
-//countdown_1 stuff
-const countdown_1_name = "solstice"
-const countdown_1_year = 2026;
-const countdown_1_month = 12;
-const countdown_1_day = 21;
-const countdown_1_targetDate = new Date(countdown_1_year, countdown_1_month - 1, countdown_1_day);
-const countdown_1_msPerDay = 1000 * 60 * 60 * 24;
-const countdown_1_daysLeft = Math.ceil((countdown_1_targetDate - now) / countdown_1_msPerDay);
-document.getElementById("countdown_1").textContent = "days left till "+countdown_1_name+" = "+countdown_1_daysLeft;
+const msPerDay = 1000 * 60 * 60 * 24;
+const countdowns = [
+  {name: "solstice",
+    year: 2026,
+    month: 12,
+    day: 21},
+  {name: "christmas",
+    year: 2026,
+    month: 12,
+    day: 25},
+  {name: "new years",
+    year: 2027,
+    month: 01,
+    day: 01},
+  {name: "coldest day of year",
+    year: 2027,
+    month: 1,
+    day: 21},
+  {name: "presidential election",
+    year: 2028,
+    month: 11,
+    day: 7}
+];
 
-//countdown_2 stuff
-const countdown_2_name = "presidential election"
-const countdown_2_year = 2028;
-const countdown_2_month = 11;
-const countdown_2_day = 07;
-const countdown_2_targetDate = new Date(countdown_2_year, countdown_2_month - 1, countdown_2_day);
-const countdown_2_msPerDay = 1000 * 60 * 60 * 24;
-const countdown_2_daysLeft = Math.ceil((countdown_2_targetDate - now) / countdown_2_msPerDay);
-document.getElementById("countdown_2").textContent = "days left till "+countdown_2_name+" = "+countdown_2_daysLeft;
+const container = document.getElementById("countdowns_container");
+
+// Generate <br><br>
+container.insertAdjacentHTML("beforeend", "<br><br>");
+
+// Generate <div id="countdown_1"></div>, etc. and set text
+countdowns.forEach((countdown, index) => {
+  const id = `countdown_${index + 1}`;
+  container.insertAdjacentHTML("beforeend", `<div id="${id}"></div>`);
+
+  const targetDate = new Date(
+    countdown.year,
+    countdown.month - 1,
+    countdown.day
+  );
+  const daysLeft = Math.ceil((targetDate - now) / msPerDay);
+
+  document.getElementById(id).textContent =
+    `days left till ${countdown.name} = ${daysLeft}`;
+});
+
+// Generate trailing <br><br>
+container.insertAdjacentHTML("beforeend", "<br><br>");
+
+//js_countdown_end
+
+
+
 
 
 function ebay_how_long_been_there() {
@@ -355,34 +313,9 @@ function ebay_how_long_been_there() {
 }
 
 
-
-async function doTranslate(lang) {
-  const text = document.getElementById('inputText').value;
-  if (!text) return alert("Please type something in English first!");
-
-  try {
-    const response = await fetch('https://libretranslate.de/translate', {
-      method: 'POST',
-      body: JSON.stringify({
-        q: text,
-        source: 'en',
-        target: lang,
-        format: 'text'
-      }),
-      headers: { 'Content-Type': 'application/json' }
-    });
-
-    const data = await response.json();
-    document.getElementById('outputText').value = data.translatedText;
-  } catch (err) {
-    alert("Error translating: " + err);
-  }
-}
+//js_channels_start
 
 
-
-
-/* ------------------ Channels ------------------ */
 const array_channels = [
   ["news","news"],
   ["Fox 24/7","https://www.youtube.com/embed/4nMfRpesYfw"],
@@ -425,60 +358,42 @@ channelSelect.onchange = () => {
   }
 };
 
-/* ------------------ Links ------------------ */
+//js_channels_end
 
+//js_links_start
 
+radio_station_online = "https://stream.0nlineradio.com/brahms"
+epub_to_speech_site = "https://app.readifyai.com/library"
 const array_links = [
-
-
-
   ["amazon orders","https://www.amazon.com/gp/css/order-history?ref_=nav_AccountFlyout_orders"],
   ["anthem","https://member.anthem.com/public/login"],
   ["bank","https://www.atlanticunionbank.com/personal/online-mobile-banking/online-banking"],
   ["bannon_rumble", "https://rumble.com/BannonsWarRoom"],
   ["bannon_twitter", "https://x.com/Bannons_WarRoom"],
-
   ["battlefield live", "https://www.youtube.com/results?search_query=battlefield+live&sp=CAM%253D"],
-
   //["books_google", "https://play.google.com/books"],
-
   ["books_drive", "https://docs.google.com/spreadsheets/d/1Xkx2vUOwBQxOT_iouuOGcNCV9EbjsEU58OR3Z7BJLws/edit?gid=0#gid=0"],
   ["books_google", "https://play.google.com/books"],
   ["books_tts reader", "https://ttsreader.com/player/#/library"],
-
   ["books_txt", "https://drive.google.com/drive/folders/1n9HCVsowapizhDUAGZPGPdbxY15UJbu0"],
-
+  ["caffeine", "https://docs.google.com/spreadsheets/d/1O7Z3hxjSQjLFXSj99hjHKrpG09jh7K8qNTkrRs8H56A/edit?ouid=105946000491930247354&usp=sheets_home&ths=true"],
   ["clipchamp", "https://clipchamp.com/en/"],
-
   ["coq10 ebay auction least to most","https://www.ebay.com/sch/i.html?_nkw=coq10&LH_Auction=1&_sop=15"],
-
-
   ["croxyproxy","https://croxyproxy.com/"],
   ["cspan archive", "https://www.c-span.org/search/?sdate=&edate=&searchtype=Videos&sort=Most+Recent+Airing&text=0&formatid%5B%5D=25"],
   ["cspan live", "https://live.house.gov/"],
-
   ["docs_google", "https://docs.google.com/"],
-
-  ["Dmitri Shostakovich - Waltz No. 2", "https://www.youtube.com/watch?v=mmCnQDUSO4I&list=RDmmCnQDUSO4I&start_radio=1"],
-
-
-
   ["drive", "https://drive.google.com/drive/"],
   ["ebay", "https://www.ebay.com"],
   ["ebay_coq10_auction", "https://www.ebay.com/sch/i.html?_nkw=coq10&_sacat=0&_from=R40&LH_PrefLoc=1&LH_Auction=1&_sop=15"],
+  ["epub_to_speech_site",epub_to_speech_site],
   ["facebook", "https://www.facebook.com/"],
   ["fburg town meetingsarchive", "https://www.regionalwebtv.com/fredcc"],
   ["flights","https://www.google.com/travel/flights"],
-
   ["fortunate son","https://www.youtube.com/watch?v=ZWijx_AgPiA&list=RDZWijx_AgPiA&start_radio=1"],
-
-
   ["gis-fred","https://maps.fredericksburgva.gov/ParcelViewerLegacy/#/mwl"],
-
-
   ["gis-spotsylvania","https://www.google.com/search?q=gis+spotsylvania+va&rlz=1CANCLQ_enUS1237&oq=gis+spotsylvania+va&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIHCAEQIRiPAjIHCAIQIRiPAtIBCDM0NzFqMGo3qAIAsAIA&sourceid=chrome&source=chrome.ob&ie=UTF-8"],
   ["gis-stafford","https://gismapping.stafford.va.us/"],
-
   ["github-violin788788", "https://github.com/violin788788"],
   ["github-violin788788-code", "https://github.com/violin788788/code"],
   ["github-violin788788-info34", "https://github.com/violin788788/info34"],
@@ -487,82 +402,56 @@ const array_links = [
   ["gmail", "https://mail.google.com/mail/u/0/#inbox"],
   ["keep", "https://keep.google.com/"],
   ["library", "https://appointments.librarypoint.org/reserve/fx"],
-
   ["linkedin-login", "https://www.linkedin.com/authwall?trk=gf&trkInfo=AQHNzebIU75zSwAAAaFfu9oIN6CBHjjnSmyWowKqVYGv1IhRCKSrGaDbFowYWOtXo5-lm9WvcLWy0mDlLQKUCjr6kdHPo1gKFsd1fxMTvaWQKRt_jBkJpK4WwzHnv79VaIzxrk4=&original_referer=https://www.google.com/&sessionRedirect=https%3A%2F%2Fwww.linkedin.com%2Fin%2Fjoshstaats#main-content"],
-
   ["log", "https://docs.google.com/spreadsheets/d/15uowXSDidHTLcT7Ue5MiSjFr6cx3ijaY/edit?gid=1983355307#gid=1983355307"],
-
   ["maps google", "https://www.google.com/maps"],
   ["measure", "https://eleif.net/photomeasure"],
   ["medicaid", "https://commonhelp.dss.virginia.gov/CASWeb/faces/loginCAS.xhtml?MODULE_NAME=CMB&SERVICE_PROVIDER=COMMON_HELP&LANGUAGE=EN"],
-
   ["memory-firefox", "about:processes"],
-
-
   ["mp3 identify", "https://www.aha-music.com/identify-songs-music-recognition-online"],
   ["mp4 to mp3 converter","https://cloudconvert.com/mp4-to-mp3"],
   ["newsmax2", "https://rumble.com/v60552h-newsmax2-live-real-news-for-real-people.html"],
-
   ["nonprofit", "https://apps.irs.gov/app/eos/"],
-
   ["pdf to epub converter","https://cloudconvert.com/pdf-to-epub"],
-
   ["pixlr editor", "https://pixlr.com/editor/"],
-
   ["play google","https://play.google.com/store/games?device=windows&pli=1"],
-
   ["png-OpenClipart", "https://openclipart.org/"],
   ["png-Wikimedia Commons", "https://commons.wikimedia.org/wiki/Main_Page"],
   //["protonmail", "https://account.proton.me/mail"],
   ["protonmail", "https://mail.proton.me/u/0/inbox"],
-
   ["python0-templates-info34", "https://www.pythonanywhere.com/user/info34/files/home/info34/mysite/templates"],
   ["python1-web-info34", "https://www.pythonanywhere.com/user/info34/webapps/#tab_id_info34_pythonanywhere_com"],
-
   ["python2-console-info34", "https://www.pythonanywhere.com/user/info34/consoles/"],
   ["python3-files-info34", "https://www.pythonanywhere.com/user/info34/files/home/info34"],
-
   ["python4-login", "https://www.pythonanywhere.com/login/?next=/"],
-
+  ["radio_station_online",radio_station_online],
+  ["readify","https://app.readifyai.com/library"],
   ["reddit old notifications", "https://old.reddit.com/message/inbox/"],
   ["reddit new notifications", "https://www.reddit.com/message/inbox/"],
   ["reddit new posts", "https://www.reddit.com/user/latte2244/submitted/"],
-
   ["scholar_google", "https://scholar.google.com/"],
   ["screen_recorder", "https://screen-recorder.com/"],
   ["send anywhere", "https://send-anywhere.com/"],
-
   ["sheets", "https://docs.google.com/spreadsheets/u/0/?pli=1"],
-
   ["speechnotes-talk to text", "https://speechnotes.co/dictate/"],
-
   ["sun times", "https://www.timeanddate.com/sun/usa/fredericksburg"],
   ["switch", "https://aifaceswap.io/"],
   ["switch---", "https://aivideofaceswap.io/"],
   ["switch----", "https://freefaceswap.ai/video-face-swap/"],
-
   ["tradingview", "https://www.tradingview.com/chart/?symbol=AMEX%3ASPY"],
-
   ["translate google", "https://translate.google.com/"],
+  ["ttsreader","https://ttsreader.com/player/"],
   ["twitter","https://x.com/home"],
-  ["twitter to mp3/mp4 (works at mcd)","https://twdown.net/download.php"],
+  ["twitter to mp3/mp4","https://ssstwitter.com/download-twitter-mp3"],
   ["virginia assembly video", "https://vga.virginia.gov/engage/live-streaming-archives/"],
-
   ["virginia 2.0", "https://eapps.courts.state.va.us/ocis/search"],
-
   ["virginia corporation search", "https://cis.scc.virginia.gov/EntitySearch/Index"],
-
   ["weather-forecast", "https://www.google.com/search?q=weather&rlz=1C1AJCO_enUS1195US1195&oq=weather&aqs=chrome..69i57j0i271l2.1645j0j1&sourceid=chrome&ie=UTF-8"],
   ["weather-radar","https://weather.com/weather/radar/interactive/l/Fredericksburg+Virginia+22401?canonicalCityId=29d771c239de3f7aac3a0670102dc0e3"],
   ["weather-yesterday","https://www.timeanddate.com/weather/usa/fredericksburg/historic"],
   ["youtube mp3", "https://cnvmp3.com/v51"],
 
-
 ];
-
-
-
-
 const select_link = document.getElementById("select_link");
 array_links.forEach(([name,url]) => {
   if(url) {
@@ -578,6 +467,8 @@ select_link.onchange = () => {
     select_link.selectedIndex = 0;
   }
 };
+
+//js_links_end
 
 
 
@@ -612,20 +503,9 @@ function generateURL() {
   document.getElementById('generated-url').innerHTML = `Generated URL: <a href="${url}" target="_blank">${url}</a>`;
 }
 
-/* ------------------ Language ------------------ */
-function openLang(lang) {
-  const text = encodeURIComponent(document.getElementById("input_search").value);
-  if(!text) return;
-  if(lang === "de") window.open(`https://context.reverso.net/translation/english-german/${text}`,'_blank');
-  else if(lang === "fr") window.open(`https://context.reverso.net/translation/english-french/${text}`,'_blank');
-  else if(lang === "es") window.open(`https://context.reverso.net/translation/english-spanish/${text}`,'_blank');
-  else {
-    window.open(`https://context.reverso.net/translation/english-german/${text}`,'_blank');
-    window.open(`https://context.reverso.net/translation/english-french/${text}`,'_blank');
-  }
-}
 
-/* ------------------ Nonprofit ------------------ */
+
+//js_nonprofit_start
 function open_nonprofit() {
   const searchTerm = document.getElementById("input_nonprofit").value;
   if(searchTerm) {
@@ -634,25 +514,23 @@ function open_nonprofit() {
   } else alert("Please enter a search term.");
 }
 
+//js_nonprofit_end
+
+
 /* ------------------ Login Infos ------------------ */
 
 
-/* ------------------ search engines begin ------------------ */
+//js_search_start
 
 
 const dropdown = document.getElementById("select_search");
-
 const search_engines = {
   bing:{part1:"https://www.bing.com/search?q=",part3:""},
-
-  bingAI_50_words:{part1:"https://www.bing.com/copilotsearch?q=answers max 50 words..",part3:""},
-
-  chat_100_words:{part1:"https://chat.openai.com/?q=all answers you give are max 100 words..,",part3:""},
+  bingAI_100_words:{part1:"https://www.bing.com/copilotsearch?q=here forward all answers max 100 words...",part3:""},
+  chat_100_words:{part1:"https://chat.openai.com/?q=here forward all answers max 100 words...,",part3:""},
   chat_infinite_words:{part1:"https://chat.openai.com/?q=",part3:""},
   chat_code:{part1:"https://chat.openai.com/?q=give me code..with no blank lines..in python that..,",part3:""},
-  french:{part1:"https://context.reverso.net/translation/english-french/",part3:""},
-  german:{part1:"https://context.reverso.net/translation/english-german/",part3:""},
-  google:{part1:"https://www.google.com/search?q=",part3:""},
+  google_100_words :{part1:"https://www.google.com/search?q=here forward all answers max 100 words...",part3:""},
   maps_google:{part1:"https://www.google.com/maps/place/",part3:""},
   reddit_subreddit:{part1:"https://www.reddit.com/r/",part3:""},
   scholar_google:{part1:"https://scholar.google.com/scholar?hl=en&as_sdt=0%2C33&q=",part3:""},
@@ -662,14 +540,12 @@ const search_engines = {
   wiktionary:{part1:"https://en.wiktionary.org/wiki/",part3:""},
   youtube_popular:{part1:"https://www.youtube.com/results?search_query=",part3:"&sp=CAM%253D"},
 };
-
 Object.entries(search_engines).forEach(([name, engine]) => {
   const option = document.createElement("option");
   option.value = engine.part1 + "%s" + engine.part3;
   option.text = name;
   dropdown.appendChild(option);
 });
-
 function goToSite() {
   const baseUrl = dropdown.value;
   const query = document.getElementById("input_search").value.trim();
@@ -679,7 +555,9 @@ function goToSite() {
   }
 }
 
-/* ------------------ search engines end ------------------ */
+
+
+//js_search_end
 
 
 
@@ -690,10 +568,97 @@ function open_url(input,url){
 }
 
 
-//searchConfigs
+
+//js_apotek_start
+
+const options_apotek = [
+  "apoteket",
+  "apotek_hjärtat",
+  "kronans_apotek",
+  "doz_apotek",
+  "apotea",
+  "meds",
+  "apohem",
+];
+
+const select_apotek = document.getElementById("select_apotek");
+options_apotek.forEach(o=>{
+  const opt=document.createElement("option");
+  opt.value=o;
+  opt.textContent=o;
+  select_apotek.appendChild(opt);
+});
 
 
-const searchConfigs = {
+const configs_apotek = {
+  "apoteket": {
+    part1: "https://www.apoteket.se/sok/?q="
+  },
+  "apotek_hjärtat": {
+    part1: "https://www.apotekhjartat.se/search?q="
+  },
+  "kronans_apotek": {
+    part1: "https://www.kronansapotek.se/hitta-produkter/?q="
+  },
+  "doz_apotek": {
+    part1: "https://dozapotek.se/catalogsearch/result/?q="
+  },
+  "apotea": {
+    part1: "https://apotea.se"
+  },
+  "meds": {
+    part1: "https://meds.se"
+  },
+  "apohem": {
+    part1: "https://apohem.se"
+  }
+};
+
+
+function function_apotek_search(type = document.getElementById("select_apotek").value) {
+  const input = document.getElementById("input_apotek").value.trim();
+  const config = configs_apotek[type];
+  if (!config) return;
+
+  const part1 = config.part1 || "";
+  const part3 = config.part3 || "";
+  const url = part1 + encodeURIComponent(input) + part3;
+  window.open(url, "_blank");
+}
+
+//js_apotek_end
+
+
+
+//js_shopping_start
+
+
+
+const options_shopping = [
+  "ebay_north_america_low_to_high_price",
+  "ebay_north_america_best_offer",
+  "ebay_north_america_best_offer",
+  "ebay_north_america_buy_it_now",
+  "ebay_north_america_500_miles",
+  "ebay_north_america_500_miles_best_offer",
+  "amazon_price_sort",
+  "amazon_featured",
+  "walmart_search",
+  "lowes_search",
+  "home_depot_search",
+  "deutsch_ebay",
+  "deutsch_amazon"
+];
+
+const select_shopping = document.getElementById("select_shopping");
+options_shopping.forEach(o=>{
+  const opt=document.createElement("option");
+  opt.value=o;
+  opt.textContent=o;
+  select_shopping.appendChild(opt);
+});
+
+const configs_shopping = {
   ebay_north_america_low_to_high_price: {
     part1: 'https://www.ebay.com/sch/i.html?_nkw=',
     part3: '&_sacat=0&_from=R40&_sop=15&rt=nc&LH_PrefLoc=1'},
@@ -733,20 +698,27 @@ const searchConfigs = {
   deutsch_amazon: {
     part1: 'https://www.amazon.de/s?k=',
     part3: '&crid=2WG9DPQERL4UM&sprefix=6560b%2Caps%2C227&ref=nb_sb_noss_2'},
+};
 
 
-};   //end searchConfigs
-
-function shop_search(type) {
-  const input = document.getElementById("input_shopping_search").value;
-  const config = searchConfigs[type];
+function function_shopping_search(type = document.getElementById("select_shopping").value) {
+  const input = document.getElementById("input_shopping_search").value.trim();
+  const config = configs_shopping[type];
   if (!config) return;
-  const url = config.part1 + encodeURIComponent(input) + config.part3;
+
+  const part1 = config.part1 || "";
+  const part3 = config.part3 || "";
+  const url = part1 + encodeURIComponent(input) + part3;
   window.open(url, "_blank");
+}
+
+function run_selected_search() {
+  function_shopping_search();
 }
 
 
 
+//js_shopping_end
 
 
 
@@ -760,17 +732,13 @@ function open_used(){
   urls.forEach(url=>window.open(url.replace("__used__",encodeURIComponent(query)),'_blank'));
 }
 
-
 document.getElementById("book_stuff").onclick = ()=> {
   [
    //"https://www.youtube.com/watch?v=mmCnQDUSO4I&list=RDmmCnQDUSO4I&start_radio=1",
    //"https://play.google.com/books",
-
-   "https://stream.0nlineradio.com/brahms",//orchestral?
-   "https://ttsreader.com/player/#/library",
+   //radio_station_online,//orchestral?
+   epub_to_speech_site,
    "https://play.google.com/books",
-   "https://docs.google.com/spreadsheets/d/1Xkx2vUOwBQxOT_iouuOGcNCV9EbjsEU58OR3Z7BJLws/edit?pli=1&gid=207632431#gid=207632431",
-
 
    ].forEach(url=>window.open(url,'_blank'));
 }
@@ -778,6 +746,7 @@ document.getElementById("book_stuff").onclick = ()=> {
 document.getElementById("browse").onclick = ()=> {
   [
 
+   "https://docs.google.com/spreadsheets/d/1Xkx2vUOwBQxOT_iouuOGcNCV9EbjsEU58OR3Z7BJLws/edit?pli=1&gid=207632431#gid=207632431",
    "https://x.com/home",
    "https://www.reddit.com/message/inbox/",
    "https://www.facebook.com/",
