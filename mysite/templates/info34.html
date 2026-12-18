@@ -24,10 +24,7 @@
     #div_mp3s{flex:1;margin-right:20px;}
     </style>
 
-
 </head>
-
-
 <body>
 <div id="links">
     {% for page in pages %}
@@ -36,32 +33,13 @@
         </a>
     {% endfor %}
 </div>
-
 <br>
-
 <a href="https://vote34.pythonanywhere.com/" target="_blank">vote34</a>
-
 <br>
-
-
 <div id="tradingview_abc123" style="height:400px;"></div>
-
-<!--
-
-<iframe src="https://www.tradingview.com/widgetembed/?symbol=AMEX:SPY&interval=1&theme=light&style=1&locale=en" width="375" height="300" frameborder="0" allowtransparency="true" scrolling="no"></iframe>
-
-<iframe src="https://www.tradingview.com/widgetembed/?symbol=AMEX:USO&interval=1&theme=light&style=1&locale=en" width="375" height="300" frameborder="0" allowtransparency="true" scrolling="no"></iframe>
-
--->
-
 <div class="tradingview-widget-container"></div>
-
 <!-- TradingView Options Generator -->
-
-
 <h2>TradingView Options Search</h2>
-
-
 <input type="text" id="symbol" value="SPY" onchange="generateURL()">
 <select id="call-put" onchange="generateURL()">
   <option value="C">Call</option>
@@ -71,71 +49,32 @@
 <input type="number" id="exp-month" placeholder="Month" onchange="generateURL()">
 <input type="number" id="exp-day" placeholder="Day" onchange="generateURL()">
 <input type="number" id="exp-year" placeholder="Year" onchange="generateURL()">
-
-
-
-
 <div id="generated-url"></div>
-
-
 <br>
-
-
 <div>
   <select id="select_news">
     <option value="">youtube news</option>
   </select>
 </div>
-
 <div id="show_channel"></div>
-
 <br>
-
 <button id="book_stuff">book_stuff</button>
-
 <button id="browse">browse</button>
-
 <br><br>
-
-
 <div>
   <select id="select_link">
     <option value="">url</option>
   </select>
 </div>
-
-
 <br>
-
-<!--
-
-max 150 words..
-
-<button onclick="navigator.clipboard.writeText('max 150 words..')">📋</button>
-
-<br><br>
-
--->
-
-
-
 <textarea id="input_search" placeholder="chat/bing/youtube/wiki" rows="4" style="height: 80px;"></textarea>
 <br>
 <select id="select_search"></select>
-
-
-
 <button onclick="goToSite()">Go</button>
-
-
-
 <br><br>
-
 <input type="text" id="input_used" placeholder="fb marketplace/craigslist/local ebay">
 <button onclick="open_used()">fb marketplace/craigslist/local ebay</button>
 <br><br>
-
-
 <!--html_apotek_start-->
 <input  type="text"
         id="input_apotek"
@@ -204,9 +143,51 @@ max 150 words..
 </div>
 </body>
 
+<!--html_audio_player_start-->
 
+<div id="div_mp3s">
+  {% if mp3_files %}
+    <label for="select_mp3">MP3 files</label>
+    <select id="select_mp3">
+      {% for mp3 in mp3_files %}
+        <option value="{{ url_for('static', filename=mp3) }}">{{ mp3 }}</option>
+      {% endfor %}
+    </select>
+    <br><br>
+    <audio id="audio_player" controls loop autoplay preload="metadata" style="width: 100%; max-width: 480px;">
+      <source id="audio_source" src="{{ url_for('static', filename=mp3_files[0]) }}" type="audio/mpeg">
+      Your browser does not support the audio element.
+    </audio>
+  {% else %}
+    <p>No MP3 files found in static.</p>
+  {% endif %}
+</div>
+
+<!--html_audio_player_end-->
+
+<!--html_whatever_start-->
+
+<!--end of all html-->
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script>
+//js_whatever_start
+
+
+//js_audio_player_start
+
+const selectMp3 = document.getElementById("select_mp3");
+const audioPlayer = document.getElementById("audio_player");
+const audioSource = document.getElementById("audio_source");
+
+if (selectMp3 && audioPlayer && audioSource) {
+  selectMp3.addEventListener("change", () => {
+    audioSource.src = selectMp3.value;
+    audioPlayer.load();
+  });
+}
+
+//js_audio_player_end
+
 
 //js_tradingview_start
 
