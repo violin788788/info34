@@ -346,6 +346,8 @@ channelSelect.onchange = () => {
 radio_station_online = "https://stream.0nlineradio.com/brahms"
 epub_to_speech_site = "https://app.readifyai.com/library"
 const array_links = [
+
+  ["amazon","https://www.amazon.com/"],
   ["amazon orders","https://www.amazon.com/gp/css/order-history?ref_=nav_AccountFlyout_orders"],
   ["anthem","https://member.anthem.com/public/login"],
   ["bank","https://www.atlanticunionbank.com/personal/online-mobile-banking/online-banking"],
@@ -407,7 +409,7 @@ const array_links = [
   ["python4-login", "https://www.pythonanywhere.com/login/?next=/"],
   ["radio_station_online",radio_station_online],
   ["readify","https://app.readifyai.com/library"],
-  ["reddit old notifications", "https://old.reddit.com/message/inbox/"],
+  ["reddit old notifications", "https://old.reddit.com/message/unread/"],
   ["reddit new notifications", "https://www.reddit.com/message/inbox/"],
   ["reddit new posts", "https://www.reddit.com/user/latte2244/submitted/"],
   ["scholar_google", "https://scholar.google.com/"],
@@ -514,7 +516,7 @@ const search_engines = {
   google_100_words :{part1:"https://www.google.com/search?q=here forward all answers max 100 words...",part3:""},
   maps_google:{part1:"https://www.google.com/maps/place/",part3:""},
   reddit_subreddit:{part1:"https://www.reddit.com/r/",part3:""},
-  reddit_find_reddits_on_google:{part1:"https://www.google.com/search?q=give+me+table+of+reddit+subreddits+for+question+%22  ",part3:"in+table+give+which+subreddit+it+is+and+how+many+weekly+visitors+it+has"},
+  reddit_find_reddits_on_google:{part1:"https://www.google.com/search?q=give+me+table+of+reddit+subreddits+for+question+%22",part3:"%22 in+table+give+which+subreddit+it+is+and+how+many+weekly+visitors+it+has"},
   scholar_google:{part1:"https://scholar.google.com/scholar?hl=en&as_sdt=0%2C33&q=",part3:""},
   wiki_en:{part1:"https://en.wikipedia.org/wiki/",part3:""},
   wiki_fr:{part1:"https://fr.wikipedia.org/wiki/",part3:""},
@@ -522,6 +524,7 @@ const search_engines = {
   wiktionary:{part1:"https://en.wiktionary.org/wiki/",part3:""},
   youtube_popular:{part1:"https://www.youtube.com/results?search_query=",part3:"&sp=CAM%253D"},
 };
+
 Object.entries(search_engines).forEach(([name, engine]) => {
   const option = document.createElement("option");
   option.value = engine.part1 + "%s" + engine.part3;
