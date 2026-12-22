@@ -143,8 +143,20 @@
 </div>
 </body>
 
-<!--html_audio_player_start-->
 
+
+
+<!--html_translate_start-->
+<div id="translator-app"></div>
+<!--html_translate_start-->
+
+
+
+
+
+
+
+<!--html_audio_player_start-->
 <div id="div_mp3s">
   {% if mp3_files %}
     <label for="select_mp3">MP3 files</label>
@@ -162,15 +174,92 @@
     <p>No MP3 files found in static.</p>
   {% endif %}
 </div>
-
 <!--html_audio_player_end-->
 
-<!--html_whatever_start-->
 
+
+<!--html_whatever_start-->
 <!--end of all html-->
 <script src="https://s3.tradingview.com/tv.js"></script>
+<script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
+
 <script>
 //js_whatever_start
+
+
+//js_translate_start
+
+
+(function() {
+  const container = document.getElementById("translator-app");
+  container.style.cssText = "max-width: 450px; font-family: sans-serif;";
+
+  // Create Input Box
+  const inputLabel = document.createElement("label");
+  inputLabel.innerHTML = "<strong>Enter text:</strong>";
+  const inputBox = document.createElement("textarea");
+  inputBox.rows = 4;
+  inputBox.style.cssText = "width: 100%; margin-top: 4px; box-sizing: border-box;";
+  inputBox.placeholder = "Type text here...";
+
+  // Create Button Container
+  const btnGroup = document.createElement("div");
+  btnGroup.style.cssText = "display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0;";
+
+  // Define the 4 translation directions
+  const directions = [
+    { label: "English → French", pair: "en|fr" },
+    { label: "French → English", pair: "fr|en" },
+    { label: "English → German", pair: "en|de" },
+    { label: "German → English", pair: "de|en" }
+  ];
+
+  // Create Output Box
+  const outputLabel = document.createElement("label");
+  outputLabel.innerHTML = "<strong>Translation:</strong>";
+  const outputBox = document.createElement("textarea");
+  outputBox.rows = 4;
+  outputBox.readOnly = true;
+  outputBox.style.cssText = "width: 100%; margin-top: 4px; box-sizing: border-box;";
+  outputBox.placeholder = "Translation will appear here...";
+
+  // Translation function
+  async function runTranslation(langPair) {
+    const text = inputBox.value;
+    if (!text.trim()) return;
+
+    outputBox.value = "Translating...";
+    const endpoint = "https://" + "api.mymemory.translated.net/get";
+    const query = "?q=" + encodeURIComponent(text) + "&langpair=" + langPair;
+
+    try {
+      const response = await fetch(endpoint + query);
+      const data = await response.json();
+
+      if (data.responseData && data.responseData.translatedText) {
+        outputBox.value = data.responseData.translatedText;
+      } else {
+        outputBox.value = "API Error: " + (data.responseDetails || "Unknown error");
+      }
+    } catch (error) {
+      outputBox.value = "Network error: " + error.message;
+    }
+  }
+
+  // Generate the 4 buttons dynamically
+  directions.forEach(dir => {
+    const btn = document.createElement("button");
+    btn.textContent = dir.label;
+    btn.style.cssText = "padding: 8px 12px; cursor: pointer; flex: 1 1 45%;";
+    btn.onclick = () => runTranslation(dir.pair);
+    btnGroup.appendChild(btn);
+  });
+
+  // Assemble everything inside the container
+  container.append(inputLabel, inputBox, btnGroup, outputLabel, outputBox);
+})();
+
+//js_translate_end
 
 
 //js_audio_player_start
@@ -742,14 +831,12 @@ document.getElementById("book_stuff").onclick = ()=> {
    //"https://play.google.com/books",
    //radio_station_online,//orchestral?
    epub_to_speech_site,
-   "https://play.google.com/books",
-
    ].forEach(url=>window.open(url,'_blank'));
 }
 
 document.getElementById("browse").onclick = ()=> {
   [
-
+   "https://play.google.com/books",
    "https://docs.google.com/spreadsheets/d/1Xkx2vUOwBQxOT_iouuOGcNCV9EbjsEU58OR3Z7BJLws/edit?pli=1&gid=207632431#gid=207632431",
    "https://x.com/home",
    "https://www.reddit.com/message/inbox/",
