@@ -178,18 +178,114 @@
 
 
 
+
+<!--html_tts-reader-widget_start-->
+<div id="tts-highlight-widget"></div>
+<!--html_tts-reader-widget_end-->
+
+
 <!--html_whatever_start-->
+<!--html_whatever_end-->
 <!--end of all html-->
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
-
 <script>
 //js_whatever_start
+//js_whatever_end
+
+
+
+//js_tts reader_start
+
+
+(function() {
+  const container = document.getElementById("tts-highlight-widget");
+  container.style.cssText = "display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; max-width: 450px; font-family: sans-serif; margin: 10px 0;";
+
+  if (!("speechSynthesis" in window)) {
+    container.textContent = "Sorry, your browser does not support text-to-speech.";
+    return;
+  }
+
+  const synth = window.speechSynthesis;
+
+  // Voice/Language Dropdown
+  const voiceSelect = document.createElement("select");
+  voiceSelect.style.cssText = "padding: 6px; flex: 1 1 180px;";
+
+  // Buttons
+  const playBtn = document.createElement("button");
+  playBtn.textContent = "🔊 Read Highlighted";
+  playBtn.style.cssText = "padding: 6px 12px; cursor: pointer;";
+
+  const pauseBtn = document.createElement("button");
+  pauseBtn.textContent = "⏸ Pause";
+  pauseBtn.style.cssText = "padding: 6px 12px; cursor: pointer;";
+
+  const stopBtn = document.createElement("button");
+  stopBtn.textContent = "⏹ Stop";
+  stopBtn.style.cssText = "padding: 6px 12px; cursor: pointer;";
+
+  let voices = [];
+
+  function populateVoices() {
+    voices = synth.getVoices();
+    voiceSelect.innerHTML = "";
+    voices.forEach((voice, index) => {
+      const option = document.createElement("option");
+      option.textContent = `${voice.name} (${voice.lang})`;
+      option.value = index;
+      voiceSelect.appendChild(option);
+    });
+  }
+
+  populateVoices();
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = populateVoices;
+  }
+
+  // Read only the highlighted text
+  playBtn.onclick = () => {
+    if (synth.paused) {
+      synth.resume();
+      return;
+    }
+
+    // Grab the currently highlighted text on the page
+    const selectedText = window.getSelection().toString().trim();
+
+    if (!selectedText) {
+      alert("Please highlight some text on the page first!");
+      return;
+    }
+
+    synth.cancel(); // Stop any current speech
+
+    const utterance = new SpeechSynthesisUtterance(selectedText);
+    const selectedVoice = voices[voiceSelect.value];
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+      utterance.lang = selectedVoice.lang;
+    }
+
+    synth.speak(utterance);
+  };
+
+  pauseBtn.onclick = () => {
+    if (synth.speaking && !synth.paused) synth.pause();
+  };
+
+  stopBtn.onclick = () => {
+    synth.cancel();
+  };
+
+  container.append(voiceSelect, playBtn, pauseBtn, stopBtn);
+})();
+//js_tts reader_end
+
 
 
 //js_translate_start
-
-
 (function() {
   const container = document.getElementById("translator-app");
   container.style.cssText = "max-width: 450px; font-family: sans-serif;";
