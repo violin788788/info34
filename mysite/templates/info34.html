@@ -51,11 +51,10 @@
 <input type="number" id="exp-year" placeholder="Year" onchange="generateURL()">
 <div id="generated-url"></div>
 <br>
-<div>
-  <select id="select_news">
-    <option value="">youtube news</option>
-  </select>
-</div>
+
+
+
+
 <div id="show_channel"></div>
 <br>
 <button id="book_stuff">book_stuff</button>
@@ -67,7 +66,7 @@
   </select>
 </div>
 <br>
-<textarea id="input_search" placeholder="chat/bing/youtube/wiki" rows="4" style="height: 80px;"></textarea>
+<textarea id="input_search" placeholder="search" rows="4" style="height: 80px;"></textarea>
 <br>
 <select id="select_search"></select>
 <button onclick="goToSite()">Go</button>
@@ -130,27 +129,11 @@
 <br><br>
 
 
-<div id="video" style="display:none; margin-top:20px;">
-  <iframe
-    width="560"
-    height="315"
-    src="https://youtu.be/mmCnQDUSO4I?list=RDmmCnQDUSO4I"
-    title="YouTube video player"
-    frameborder="0"
-    allow="autoplay; encrypted-media; picture-in-picture"
-    allowfullscreen>
-  </iframe>
-</div>
-</body>
-
-
 
 
 <!--html_translate_start-->
 <div id="translator-app"></div>
 <!--html_translate_start-->
-
-
 
 
 
@@ -176,24 +159,35 @@
 </div>
 <!--html_audio_player_end-->
 
-
-
-
 <!--html_tts-reader-widget_start-->
 <div id="tts-highlight-widget"></div>
 <!--html_tts-reader-widget_end-->
 
 
+
+
+<!--html_youtube_channels_start-->
+
+<div id="container_youtube"></div>
+
+
+<!--html_youtube_channels_end-->
+
+
+
+
+
+
 <!--html_whatever_start-->
 <!--html_whatever_end-->
 <!--end of all html-->
+</body>
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
 <script>
+
 //js_whatever_start
 //js_whatever_end
-
-
 
 //js_tts reader_start
 
@@ -410,14 +404,6 @@ window.onload=setNextFriday;
 const now = new Date();
 const msPerDay = 1000 * 60 * 60 * 24;
 const countdowns = [
-  {name: "solstice",
-    year: 2026,
-    month: 12,
-    day: 21},
-  {name: "christmas",
-    year: 2026,
-    month: 12,
-    day: 25},
   {name: "new years",
     year: 2027,
     month: 01,
@@ -479,52 +465,61 @@ function ebay_how_long_been_there() {
 }
 
 
-//js_channels_start
+//js_youtube_channels_start
 
 
-const array_channels = [
-  ["news","news"],
+const array_youtube_channels = [
+  ["Deutsch-Euronews 24/7","https://www.youtube.com/embed/CQ3KsEbsYHs"],
+  ["Deutsch-OE24 24/7","https://www.youtube.com/embed/ypkZ882E1xg"],
+  ["Francais-Euronews 24/7","https://www.youtube.com/embed/NiRIbKwAejk"],
+  ["France24-24/7","https://www.youtube.com/embed/l8PMl7tUDIE"],
+
   ["Fox 24/7","https://www.youtube.com/embed/4nMfRpesYfw"],
   ["Newsmax2 24/7","https://rumble.com/embed/v5xwnen/?pub=4"],
   ["Bannon 24/7","https://rumble.com/embed/v6jth3u/?pub=4"],
   ["Bloomberg 24/7","https://www.youtube.com/embed/iEpJwprxDdk"],
   ["GBNews 24/7","https://www.youtube.com/embed/ZAJk8gdFKqs"],
-  ["francais euronews 24/7","https://www.youtube.com/embed/NiRIbKwAejk"],
-  ["France24 24/7","https://www.youtube.com/embed/l8PMl7tUDIE"],
-  ["deutsch euronews 24/7","https://www.youtube.com/embed/CQ3KsEbsYHs"],
-  ["deutsch oe24 24/7","https://www.youtube.com/embed/OoeHvQ1XkcY"]
+
+
 ];
 
-
-
-const channelSelect = document.getElementById("select_news");
-const player = document.getElementById("player");
-const showChannelDiv = document.getElementById("show_channel");
-
-array_channels.forEach(([name, url]) => {
-  if (url.startsWith("http")) {
-    const opt = document.createElement("option");
-    opt.value = url;
-    opt.textContent = name;
-    channelSelect.appendChild(opt);
-  }
+const container_youtube = document.getElementById("container_youtube");
+// Create select
+const select = document.createElement("select");
+select.id = "channelSelect";
+// Populate select
+array_youtube_channels.forEach(([name, url]) => {
+  const option = document.createElement("option");
+  option.value = url;
+  option.textContent = name;
+  select.appendChild(option);
 });
+// Create iframe
+const iframe = document.createElement("iframe");
+iframe.id = "youtubeFrame";
+iframe.width = "560";
+iframe.height = "315";
+iframe.src = ""; // starts empty
+iframe.frameBorder = "0";
+iframe.allowFullscreen = true;
+// Add elements to container
+container_youtube.appendChild(select);
+container_youtube.appendChild(document.createElement("br"));
+container_youtube.appendChild(iframe);
+// Change iframe when selecting
+select.addEventListener("change", () => {
+  iframe.src = select.value;
+});
+// Optional: load first channel automatically
+iframe.src = array_youtube_channels[0][1];
 
-channelSelect.onchange = () => {
-  showChannelDiv.innerHTML = '';
-  if (channelSelect.value) {
-    const iframe = document.createElement('iframe');
-    iframe.src = channelSelect.value;
-    iframe.width = "750";
-    iframe.height = "500";
-    iframe.frameBorder = "0";
-    iframe.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture";
-    iframe.allowFullscreen = true;
-    showChannelDiv.appendChild(iframe);
-  }
-};
 
-//js_channels_end
+
+
+//js_youtube_channels_end
+
+
+
 
 //js_links_start
 
@@ -542,7 +537,6 @@ const array_links = [
   //["books_google", "https://play.google.com/books"],
   ["books_drive", "https://docs.google.com/spreadsheets/d/1Xkx2vUOwBQxOT_iouuOGcNCV9EbjsEU58OR3Z7BJLws/edit?gid=0#gid=0"],
   ["books_google", "https://play.google.com/books"],
-  ["books_tts reader", "https://ttsreader.com/player/#/library"],
   ["books_txt", "https://drive.google.com/drive/folders/1n9HCVsowapizhDUAGZPGPdbxY15UJbu0"],
   ["caffeine", "https://docs.google.com/spreadsheets/d/1O7Z3hxjSQjLFXSj99hjHKrpG09jh7K8qNTkrRs8H56A/edit?ouid=105946000491930247354&usp=sheets_home&ths=true"],
   ["clipchamp", "https://clipchamp.com/en/"],
@@ -572,6 +566,7 @@ const array_links = [
   ["library", "https://appointments.librarypoint.org/reserve/fx"],
   ["linkedin-login", "https://www.linkedin.com/authwall?trk=gf&trkInfo=AQHNzebIU75zSwAAAaFfu9oIN6CBHjjnSmyWowKqVYGv1IhRCKSrGaDbFowYWOtXo5-lm9WvcLWy0mDlLQKUCjr6kdHPo1gKFsd1fxMTvaWQKRt_jBkJpK4WwzHnv79VaIzxrk4=&original_referer=https://www.google.com/&sessionRedirect=https%3A%2F%2Fwww.linkedin.com%2Fin%2Fjoshstaats#main-content"],
   ["log", "https://docs.google.com/spreadsheets/d/15uowXSDidHTLcT7Ue5MiSjFr6cx3ijaY/edit?gid=1983355307#gid=1983355307"],
+  ["mail.com", "https://www.mail.com/"],
   ["maps google", "https://www.google.com/maps"],
   ["measure", "https://eleif.net/photomeasure"],
   ["medicaid", "https://commonhelp.dss.virginia.gov/CASWeb/faces/loginCAS.xhtml?MODULE_NAME=CMB&SERVICE_PROVIDER=COMMON_HELP&LANGUAGE=EN"],
@@ -587,7 +582,7 @@ const array_links = [
   ["png-Wikimedia Commons", "https://commons.wikimedia.org/wiki/Main_Page"],
   //["protonmail", "https://account.proton.me/mail"],
   ["protonmail", "https://mail.proton.me/u/0/inbox"],
-  ["python0-templates-info34", "https://www.pythonanywhere.com/user/info34/files/home/info34/mysite/templates"],
+  ["python0-templates-info34", "https://www.pythonanywhere.com/user/info34/files/home/info34/mysite/templates/info34.html?edit"],
   ["python1-web-info34", "https://www.pythonanywhere.com/user/info34/webapps/#tab_id_info34_pythonanywhere_com"],
   ["python2-console-info34", "https://www.pythonanywhere.com/user/info34/consoles/"],
   ["python3-files-info34", "https://www.pythonanywhere.com/user/info34/files/home/info34"],
@@ -596,7 +591,7 @@ const array_links = [
   ["readify","https://app.readifyai.com/library"],
   ["reddit old notifications", "https://old.reddit.com/message/unread/"],
   ["reddit new notifications", "https://www.reddit.com/message/inbox/"],
-  ["reddit new posts", "https://www.reddit.com/user/latte2244/submitted/"],
+  ["reddit new posts", "https://www.reddit.com/user/wes33443/submitted/"],
   ["scholar_google", "https://scholar.google.com/"],
   ["screen_recorder", "https://screen-recorder.com/"],
   ["send anywhere", "https://send-anywhere.com/"],
@@ -609,6 +604,10 @@ const array_links = [
   ["tradingview", "https://www.tradingview.com/chart/?symbol=AMEX%3ASPY"],
   ["translate google", "https://translate.google.com/"],
   ["ttsreader","https://ttsreader.com/player/"],
+  ["txt_creator","https://textfilegenerator.com/"],
+  ["txt_to_epub_converter","https://cloudconvert.com/txt-to-epub"],
+
+
   ["twitter","https://x.com/home"],
   ["twitter to mp3/mp4","https://ssstwitter.com/download-twitter-mp3"],
   ["virginia assembly video", "https://vga.virginia.gov/engage/live-streaming-archives/"],
@@ -923,7 +922,6 @@ function open_used(){
 
 document.getElementById("book_stuff").onclick = ()=> {
   [
-   //"https://www.youtube.com/watch?v=mmCnQDUSO4I&list=RDmmCnQDUSO4I&start_radio=1",
    //"https://play.google.com/books",
    //radio_station_online,//orchestral?
    epub_to_speech_site,
@@ -978,6 +976,9 @@ coq10_best_offer.onchange = () => {
   if(brand) window.open(coq10_ebay_best.replace('---search---',encodeURIComponent(brand)),'_blank');
 };
 
-</script>
 
+
+
+
+</script>
 </html>
