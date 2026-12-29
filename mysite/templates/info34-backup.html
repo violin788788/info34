@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+    #countdown_1{color:white;}
+    #countdown_2{color:white;}
+    #countdown_3{color:white;}
+    #countdown_4{color:white;}
+    #countdown_5{color:white;}
+    #countdown_6{color:white;}
+    #countdown_7{color:white;}
+
+    *{font-size:20px;font-weight:bold;}
+    select{width:200px;}
+    input{width:200px;}
+    html,body{height:100%;margin:0;}
+
+    body{background: url('/static/rev.jpg') top left/contain repeat fixed;}
+
+    p,h1,h2,h3,h4,h5,h6,span,a,li{background-color:white;}
+    img{width:100px;height:auto;}
+    #div_mp3s{flex:1;margin-right:20px;}
+    </style>
+
+</head>
+<body>
+<div id="links">
+    {% for page in pages %}
+        <a href="{{ url_for(page) }}" target="_blank" rel="noopener noreferrer">
+            {{ page.capitalize() }}
+        </a>
+    {% endfor %}
+</div>
+<br>
+<a href="https://vote34.pythonanywhere.com/" target="_blank">vote34</a>
+<br>
+<div id="tradingview_abc123" style="height:400px;"></div>
+<div class="tradingview-widget-container"></div>
+<!-- TradingView Options Generator -->
+<h2>TradingView Options Search</h2>
+<input type="text" id="symbol" value="SPY" onchange="generateURL()">
+<select id="call-put" onchange="generateURL()">
+  <option value="C">Call</option>
+  <option value="P">Put</option>
+</select>
+<input type="number" id="strike-price" value="740" onchange="generateURL()">
+<input type="number" id="exp-month" placeholder="Month" onchange="generateURL()">
+<input type="number" id="exp-day" placeholder="Day" onchange="generateURL()">
+<input type="number" id="exp-year" placeholder="Year" onchange="generateURL()">
+<div id="generated-url"></div>
+
+<br><br>
+
+
+<button id="book_stuff">book_stuff</button>
+<button id="browse">browse</button>
+
+<br><br>
+
+
+<select id="select_link">
+    <option value="">url</option>
+</select>
+<textarea id="input_search" placeholder="search" rows="4" style="height: 80px;"></textarea>
+<select id="select_search"></select>
+<button onclick="goToSite()">Go</button>
+
+
+<br><br>
+
+
+<input type="text" id="input_used" placeholder="fb marketplace/craigslist/local ebay">
+<button onclick="open_used()">fb marketplace/craigslist/local ebay</button>
+<br><br>
+<!--html_apotek_start-->
+<input  type="text"
+        id="input_apotek"
+        placeholder="input_apotek">
+<select id="select_apotek"></select>
+<button onclick="function_apotek_search()">
+  select_apotek
+</button>
+<br><br>
+<!--html_apotek_end-->
+
+
+
+
+<!--html_shopping_start-->
+<input  type="text"
+        id="input_shopping_search"
+        placeholder="ebay/amazon input">
+<select id="select_shopping"></select>
+<button onclick="function_shopping_search()">
+  ebay/amazon/walmart/whatever search
+</button>
+<br><br>
+<!--html_shopping_end-->
+
+
+
+
+
+  <input
+    type="text"
+    id="ebayUrl"
+    placeholder="how long has been on ebay?"
+    style="width:300px;"
+  />
+
+  <button onclick="ebay_how_long_been_there()">
+    how long has been on ebay?
+  </button>
+
+
+<br><br>
+<div>
+  <input type="text" id="input_nonprofit" placeholder="nonprofit_lookup" />
+  <button onclick="open_nonprofit()">nonprofit_lookup</button>
+</div>
+<br>
+<select id="coq10_best_offer"><option value="">best coq10</option></select>
+
+<div id="countdowns_container"></div>
+<br><br>
+
+
+
+
+<!--html_translate_start-->
+<div id="translator-app"></div>
+<!--html_translate_start-->
+
+
+
+
+
+<!--html_audio_player_start-->
+<div id="div_mp3s">
+  {% if mp3_files %}
+    <label for="select_mp3">MP3 files</label>
+    <select id="select_mp3">
+      {% for mp3 in mp3_files %}
+        <option value="{{ url_for('static', filename=mp3) }}">{{ mp3 }}</option>
+      {% endfor %}
+    </select>
+    <br><br>
+    <audio id="audio_player" controls loop autoplay preload="metadata" style="width: 100%; max-width: 480px;">
+      <source id="audio_source" src="{{ url_for('static', filename=mp3_files[0]) }}" type="audio/mpeg">
+      Your browser does not support the audio element.
+    </audio>
+  {% else %}
+    <p>No MP3 files found in static.</p>
+  {% endif %}
+</div>
+<!--html_audio_player_end-->
+
+<!--html_tts-reader-widget_start-->
+<div id="tts-highlight-widget"></div>
+<!--html_tts-reader-widget_end-->
+
+
+
+
+<!--html_languages_start-->
+
+<div id="div_languages"></div>
+
+
+<!--html_languages_end-->
+
+
+
+
+
+
+<!--html_whatever_start-->
+<!--html_whatever_end-->
+<!--end of all html-->
+</body>
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
+<script>
+
+//js_whatever_start
+//js_whatever_end
+
+//js_tts reader_start
+
+
+(function() {
+  const container = document.getElementById("tts-highlight-widget");
+  container.style.cssText = "display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; max-width: 450px; font-family: sans-serif; margin: 10px 0;";
+
+  if (!("speechSynthesis" in window)) {
+    container.textContent = "Sorry, your browser does not support text-to-speech.";
+    return;
+  }
+
+  const synth = window.speechSynthesis;
+
+  // Voice/Language Dropdown
+  const voiceSelect = document.createElement("select");
+  voiceSelect.style.cssText = "padding: 6px; flex: 1 1 180px;";
+
+  // Buttons
+  const playBtn = document.createElement("button");
+  playBtn.textContent = "🔊 Read Highlighted";
+  playBtn.style.cssText = "padding: 6px 12px; cursor: pointer;";
+
+  const pauseBtn = document.createElement("button");
+  pauseBtn.textContent = "⏸ Pause";
+  pauseBtn.style.cssText = "padding: 6px 12px; cursor: pointer;";
+
+  const stopBtn = document.createElement("button");
+  stopBtn.textContent = "⏹ Stop";
+  stopBtn.style.cssText = "padding: 6px 12px; cursor: pointer;";
+
+  let voices = [];
+
+  function populateVoices() {
+    voices = synth.getVoices();
+    voiceSelect.innerHTML = "";
+    voices.forEach((voice, index) => {
+      const option = document.createElement("option");
+      option.textContent = `${voice.name} (${voice.lang})`;
+      option.value = index;
+      voiceSelect.appendChild(option);
+    });
+  }
+
+  populateVoices();
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = populateVoices;
+  }
+
+  // Read only the highlighted text
+  playBtn.onclick = () => {
+    if (synth.paused) {
+      synth.resume();
+      return;
+    }
+
+    // Grab the currently highlighted text on the page
+    const selectedText = window.getSelection().toString().trim();
+
+    if (!selectedText) {
+      alert("Please highlight some text on the page first!");
+      return;
+    }
+
+    synth.cancel(); // Stop any current speech
+
+    const utterance = new SpeechSynthesisUtterance(selectedText);
+    const selectedVoice = voices[voiceSelect.value];
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+      utterance.lang = selectedVoice.lang;
+    }
+
+    synth.speak(utterance);
+  };
+
+  pauseBtn.onclick = () => {
+    if (synth.speaking && !synth.paused) synth.pause();
+  };
+
+  stopBtn.onclick = () => {
+    synth.cancel();
+  };
+
+  container.append(voiceSelect, playBtn, pauseBtn, stopBtn);
+})();
+//js_tts reader_end
+
+
+
+//js_translate_start
+(function() {
+  const container = document.getElementById("translator-app");
+  container.style.cssText = "max-width: 450px; font-family: sans-serif;";
+
+  // Create Input Box
+  const inputLabel = document.createElement("label");
+  inputLabel.innerHTML = "<strong>Enter text:</strong>";
+  const inputBox = document.createElement("textarea");
+  inputBox.rows = 4;
+  inputBox.style.cssText = "width: 100%; margin-top: 4px; box-sizing: border-box;";
+  inputBox.placeholder = "Type text here...";
+
+  // Create Button Container
+  const btnGroup = document.createElement("div");
+  btnGroup.style.cssText = "display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0;";
+
+  // Define the 4 translation directions
+  const directions = [
+    { label: "English → French", pair: "en|fr" },
+    { label: "French → English", pair: "fr|en" },
+    { label: "English → German", pair: "en|de" },
+    { label: "German → English", pair: "de|en" }
+  ];
+
+  // Create Output Box
+  const outputLabel = document.createElement("label");
+  outputLabel.innerHTML = "<strong>Translation:</strong>";
+  const outputBox = document.createElement("textarea");
+  outputBox.rows = 4;
+  outputBox.readOnly = true;
+  outputBox.style.cssText = "width: 100%; margin-top: 4px; box-sizing: border-box;";
+  outputBox.placeholder = "Translation will appear here...";
+
+  // Translation function
+  async function runTranslation(langPair) {
+    const text = inputBox.value;
+    if (!text.trim()) return;
+
+    outputBox.value = "Translating...";
+    const endpoint = "https://" + "api.mymemory.translated.net/get";
+    const query = "?q=" + encodeURIComponent(text) + "&langpair=" + langPair;
+
+    try {
+      const response = await fetch(endpoint + query);
+      const data = await response.json();
+
+      if (data.responseData && data.responseData.translatedText) {
+        outputBox.value = data.responseData.translatedText;
+      } else {
+        outputBox.value = "API Error: " + (data.responseDetails || "Unknown error");
+      }
+    } catch (error) {
+      outputBox.value = "Network error: " + error.message;
+    }
+  }
+
+  // Generate the 4 buttons dynamically
+  directions.forEach(dir => {
+    const btn = document.createElement("button");
+    btn.textContent = dir.label;
+    btn.style.cssText = "padding: 8px 12px; cursor: pointer; flex: 1 1 45%;";
+    btn.onclick = () => runTranslation(dir.pair);
+    btnGroup.appendChild(btn);
+  });
+
+  // Assemble everything inside the container
+  container.append(inputLabel, inputBox, btnGroup, outputLabel, outputBox);
+})();
+
+//js_translate_end
+
+
+//js_audio_player_start
+
+const selectMp3 = document.getElementById("select_mp3");
+const audioPlayer = document.getElementById("audio_player");
+const audioSource = document.getElementById("audio_source");
+
+if (selectMp3 && audioPlayer && audioSource) {
+  selectMp3.addEventListener("change", () => {
+    audioSource.src = selectMp3.value;
+    audioPlayer.load();
+  });
+}
+
+//js_audio_player_end
+
+
+//js_tradingview_start
+
+function setNextFriday(){
+const today=new Date();
+const nextFriday=new Date(today);
+let daysUntilFriday=(5-today.getDay()+7)%7;
+if(daysUntilFriday===0) daysUntilFriday=7;
+nextFriday.setDate(today.getDate()+daysUntilFriday);
+
+/*
+document.getElementById("exp-month").value=nextFriday.getMonth()+1;
+document.getElementById("exp-day").value=nextFriday.getDate();
+*/
+
+const targetDate = new Date();
+if (targetDate.getDay() !== 5) {
+    const daysUntilFriday = (5 - targetDate.getDay() + 7) % 7;
+    targetDate.setDate(targetDate.getDate() + daysUntilFriday);
+}
+
+document.getElementById("exp-month").value = targetDate.getMonth() + 1;
+document.getElementById("exp-day").value = targetDate.getDate();
+
+document.getElementById("exp-year").value=String(nextFriday.getFullYear()).slice(-2);
+generateURL();
+}
+window.onload=setNextFriday;
+
+//js_tradingview_end
+
+
+//js_countdown_start
+
+const now = new Date();
+const msPerDay = 1000 * 60 * 60 * 24;
+const countdowns = [
+  {name: "new years",
+    year: 2027,
+    month: 01,
+    day: 01},
+  {name: "coldest day of year",
+    year: 2027,
+    month: 1,
+    day: 21},
+  {name: "presidential election",
+    year: 2028,
+    month: 11,
+    day: 7}
+];
+
+const container = document.getElementById("countdowns_container");
+
+// Generate <br><br>
+container.insertAdjacentHTML("beforeend", "<br><br>");
+
+// Generate <div id="countdown_1"></div>, etc. and set text
+countdowns.forEach((countdown, index) => {
+  const id = `countdown_${index + 1}`;
+  container.insertAdjacentHTML("beforeend", `<div id="${id}"></div>`);
+
+  const targetDate = new Date(
+    countdown.year,
+    countdown.month - 1,
+    countdown.day
+  );
+  const daysLeft = Math.ceil((targetDate - now) / msPerDay);
+
+  document.getElementById(id).textContent =
+    `days left till ${countdown.name} = ${daysLeft}`;
+});
+
+// Generate trailing <br><br>
+container.insertAdjacentHTML("beforeend", "<br><br>");
+
+//js_countdown_end
+
+
+
+
+
+function ebay_how_long_been_there() {
+  const ebayUrl = document.getElementById("ebayUrl").value;
+
+  const match = ebayUrl.match(/\/itm\/(\d+)/);
+  if (!match) {
+    alert("Invalid eBay URL");
+    return;
+  }
+
+  const itemNumber = match[1];
+
+  const watchCountUrl = `https://www.watchcount.com/live/${itemNumber}/-/all?site=EBAY_US`;
+
+  window.open(watchCountUrl, "_blank");
+}
+
+
+//js_languages_start
+
+
+const urls_languages = [
+  {name: "Bundestag",url: "https://www.youtube.com/@bundestag/streams"},
+  {name: "Deutsch-Euronews 24/7",url: "https://www.youtube.com/embed/CQ3KsEbsYHs"},
+  {name: "Deutsch-OE24 24/7",url: "https://www.youtube.com/embed/ypkZ882E1xg"},
+  {name: "Deutsch-ZDF",url: "https://www.zdf.de/magazine/zdfheute-live-102"},
+  {name: "Francais-Euronews 24/7", url: "NiRIbKwAejk"},
+  {name: "France24-24/7", url: "l8PMl7tUDIE"},
+  {name: "Fox 24/7", url: "https://www.youtube.com/embed/4nMfRpesYfw"},
+  {name: "Newsmax2 24/7", url: "https://rumble.com/embed/v5xwnen/?pub=4"},
+  {name: "Bannon 24/7", url: "https://rumble.com/embed/v6jth3u/?pub=4"},
+  {name: "Bloomberg 24/7", url: "https://www.youtube.com/embed/iEpJwprxDdk"},
+  {name: "GBNews 24/7", url: "https://www.youtube.com/embed/ZAJk8gdFKqs"}
+];
+
+
+
+const container_languages = document.getElementById("div_languages");
+
+// create the select
+const select = document.createElement("select");
+select.id = "select_languages";
+
+// placeholder option
+const placeholder = document.createElement("option");
+placeholder.value = "";
+placeholder.textContent = "-- choose a stream --";
+select.appendChild(placeholder);
+
+// generate options from the dictionary
+urls_languages.forEach(item => {
+  const opt = document.createElement("option");
+  opt.value = item.url;
+  opt.textContent = item.name;
+  select.appendChild(opt);
+});
+
+// iframe container (also generated in JS)
+const iframeContainer = document.createElement("div");
+iframeContainer.id = "iframe_container";
+iframeContainer.style.marginTop = "20px";
+
+// selection logic
+select.onchange = () => {
+  const url = select.value;
+
+  if (!url) return;
+
+  if (url.includes("embed")) {
+    iframeContainer.innerHTML =
+      `<iframe width="560" height="315" src="${url}" frameborder="0" allowfullscreen></iframe>`;
+  } else {
+    window.open(url, "_blank");
+  }
+};
+
+// add everything to the page
+container_languages.appendChild(select);
+container_languages.appendChild(iframeContainer);
+
+
+
+
+//js_languages_end
+
+
+
+
+//js_links_start
+
+radio_station_online = "https://stream.0nlineradio.com/brahms"
+epub_to_speech_site = "https://app.readifyai.com/library"
+const array_links = [
+
+  ["amazon","https://www.amazon.com/"],
+  ["amazon orders","https://www.amazon.com/gp/css/order-history?ref_=nav_AccountFlyout_orders"],
+  ["anthem","https://member.anthem.com/public/login"],
+  ["bank","https://www.atlanticunionbank.com/personal/online-mobile-banking/online-banking"],
+  ["bannon_rumble", "https://rumble.com/BannonsWarRoom"],
+  ["bannon_twitter", "https://x.com/Bannons_WarRoom"],
+  ["battlefield live", "https://www.youtube.com/results?search_query=battlefield+live&sp=CAM%253D"],
+  //["books_google", "https://play.google.com/books"],
+  ["books_drive", "https://docs.google.com/spreadsheets/d/1Xkx2vUOwBQxOT_iouuOGcNCV9EbjsEU58OR3Z7BJLws/edit?gid=0#gid=0"],
+  ["books_google", "https://play.google.com/books"],
+  ["books_txt", "https://drive.google.com/drive/folders/1n9HCVsowapizhDUAGZPGPdbxY15UJbu0"],
+  ["caffeine", "https://docs.google.com/spreadsheets/d/1O7Z3hxjSQjLFXSj99hjHKrpG09jh7K8qNTkrRs8H56A/edit?ouid=105946000491930247354&usp=sheets_home&ths=true"],
+  ["clipchamp", "https://clipchamp.com/en/"],
+  ["coq10 ebay auction least to most","https://www.ebay.com/sch/i.html?_nkw=coq10&LH_Auction=1&_sop=15"],
+  ["croxyproxy","https://croxyproxy.com/"],
+  ["cspan archive", "https://www.c-span.org/search/?sdate=&edate=&searchtype=Videos&sort=Most+Recent+Airing&text=0&formatid%5B%5D=25"],
+  ["cspan live", "https://live.house.gov/"],
+  ["docs_google", "https://docs.google.com/"],
+  ["drive", "https://drive.google.com/drive/"],
+  ["ebay", "https://www.ebay.com"],
+  ["ebay_coq10_auction", "https://www.ebay.com/sch/i.html?_nkw=coq10&_sacat=0&_from=R40&LH_PrefLoc=1&LH_Auction=1&_sop=15"],
+  ["epub_to_speech_site",epub_to_speech_site],
+  ["facebook", "https://www.facebook.com/"],
+  ["fburg town meetingsarchive", "https://www.regionalwebtv.com/fredcc"],
+  ["flights","https://www.google.com/travel/flights"],
+  ["fortunate son","https://www.youtube.com/watch?v=ZWijx_AgPiA&list=RDZWijx_AgPiA&start_radio=1"],
+  ["gis-fred","https://maps.fredericksburgva.gov/ParcelViewerLegacy/#/mwl"],
+  ["gis-spotsylvania","https://www.google.com/search?q=gis+spotsylvania+va&rlz=1CANCLQ_enUS1237&oq=gis+spotsylvania+va&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIHCAEQIRiPAjIHCAIQIRiPAtIBCDM0NzFqMGo3qAIAsAIA&sourceid=chrome&source=chrome.ob&ie=UTF-8"],
+  ["gis-stafford","https://gismapping.stafford.va.us/"],
+  ["github-violin788788", "https://github.com/violin788788"],
+  ["github-violin788788-code", "https://github.com/violin788788/code"],
+  ["github-violin788788-info34", "https://github.com/violin788788/info34"],
+  ["github-violin788788-trading", "https://github.com/violin788788/trading"],
+  ["github-violin788788-vote34", "https://github.com/violin788788/vote34"],
+  ["gmail", "https://mail.google.com/mail/u/0/#inbox"],
+  ["keep", "https://keep.google.com/"],
+  ["library", "https://appointments.librarypoint.org/reserve/fx"],
+  ["linkedin-login", "https://www.linkedin.com/authwall?trk=gf&trkInfo=AQHNzebIU75zSwAAAaFfu9oIN6CBHjjnSmyWowKqVYGv1IhRCKSrGaDbFowYWOtXo5-lm9WvcLWy0mDlLQKUCjr6kdHPo1gKFsd1fxMTvaWQKRt_jBkJpK4WwzHnv79VaIzxrk4=&original_referer=https://www.google.com/&sessionRedirect=https%3A%2F%2Fwww.linkedin.com%2Fin%2Fjoshstaats#main-content"],
+  ["log", "https://docs.google.com/spreadsheets/d/15uowXSDidHTLcT7Ue5MiSjFr6cx3ijaY/edit?gid=1983355307#gid=1983355307"],
+  ["mail.com", "https://www.mail.com/"],
+  ["maps google", "https://www.google.com/maps"],
+  ["measure", "https://eleif.net/photomeasure"],
+  ["medicaid", "https://commonhelp.dss.virginia.gov/CASWeb/faces/loginCAS.xhtml?MODULE_NAME=CMB&SERVICE_PROVIDER=COMMON_HELP&LANGUAGE=EN"],
+  ["memory-firefox", "about:processes"],
+  ["mp3 identify", "https://www.aha-music.com/identify-songs-music-recognition-online"],
+  ["mp4 to mp3 converter","https://cloudconvert.com/mp4-to-mp3"],
+  ["newsmax2", "https://rumble.com/v60552h-newsmax2-live-real-news-for-real-people.html"],
+  ["nonprofit", "https://apps.irs.gov/app/eos/"],
+  ["pdf to epub converter","https://cloudconvert.com/pdf-to-epub"],
+  ["pixlr editor", "https://pixlr.com/editor/"],
+  ["play google","https://play.google.com/store/games?device=windows&pli=1"],
+  ["png-OpenClipart", "https://openclipart.org/"],
+  ["png-Wikimedia Commons", "https://commons.wikimedia.org/wiki/Main_Page"],
+  //["protonmail", "https://account.proton.me/mail"],
+  ["protonmail", "https://mail.proton.me/u/0/inbox"],
+  ["python0-templates-info34", "https://www.pythonanywhere.com/user/info34/files/home/info34/mysite/templates/info34.html?edit"],
+  ["python1-web-info34", "https://www.pythonanywhere.com/user/info34/webapps/#tab_id_info34_pythonanywhere_com"],
+  ["python2-console-info34", "https://www.pythonanywhere.com/user/info34/consoles/"],
+  ["python3-files-info34", "https://www.pythonanywhere.com/user/info34/files/home/info34"],
+  ["python4-login", "https://www.pythonanywhere.com/login/?next=/"],
+  ["radio_station_online",radio_station_online],
+  ["readify","https://app.readifyai.com/library"],
+  ["reddit old notifications", "https://old.reddit.com/message/unread/"],
+  ["reddit new notifications", "https://www.reddit.com/message/inbox/"],
+  ["reddit new posts", "https://www.reddit.com/user/wes33443/submitted/"],
+  ["scholar_google", "https://scholar.google.com/"],
+  ["screen_recorder", "https://screen-recorder.com/"],
+  ["send anywhere", "https://send-anywhere.com/"],
+  ["sheets", "https://docs.google.com/spreadsheets/u/0/?pli=1"],
+  ["speechnotes-talk to text", "https://speechnotes.co/dictate/"],
+  ["sun times", "https://www.timeanddate.com/sun/usa/fredericksburg"],
+  ["switch", "https://aifaceswap.io/"],
+  ["switch---", "https://aivideofaceswap.io/"],
+  ["switch----", "https://freefaceswap.ai/video-face-swap/"],
+  ["tradingview", "https://www.tradingview.com/chart/?symbol=AMEX%3ASPY"],
+  ["translate google", "https://translate.google.com/"],
+  ["ttsreader","https://ttsreader.com/player/"],
+  ["txt_creator","https://textfilegenerator.com/"],
+  ["txt_to_epub_converter","https://cloudconvert.com/txt-to-epub"],
+
+
+  ["twitter","https://x.com/home"],
+  ["twitter to mp3/mp4","https://ssstwitter.com/download-twitter-mp3"],
+  ["virginia assembly video", "https://vga.virginia.gov/engage/live-streaming-archives/"],
+  ["virginia 2.0", "https://eapps.courts.state.va.us/ocis/search"],
+  ["virginia corporation search", "https://cis.scc.virginia.gov/EntitySearch/Index"],
+  ["weather-forecast", "https://www.google.com/search?q=weather&rlz=1C1AJCO_enUS1195US1195&oq=weather&aqs=chrome..69i57j0i271l2.1645j0j1&sourceid=chrome&ie=UTF-8"],
+  ["weather-radar","https://weather.com/weather/radar/interactive/l/Fredericksburg+Virginia+22401?canonicalCityId=29d771c239de3f7aac3a0670102dc0e3"],
+  ["weather-yesterday","https://www.timeanddate.com/weather/usa/fredericksburg/historic"],
+  ["youtube mp3", "https://cnvmp3.com/v51"],
+
+];
+const select_link = document.getElementById("select_link");
+array_links.forEach(([name,url]) => {
+  if(url) {
+    const opt = document.createElement('option');
+    opt.value = url;
+    opt.textContent = name;
+    select_link.appendChild(opt);
+  }
+});
+select_link.onchange = () => {
+  if(select_link.value) {
+    window.open(select_link.value,'_blank');
+    select_link.selectedIndex = 0;
+  }
+};
+
+//js_links_end
+
+
+
+/* ------------------ TradingView Options ------------------ */
+new TradingView.widget({
+  "autosize": true,
+  //"symbol": "NASDAQ:AAPL",
+  "symbol": "AMEX:SPY",
+  "interval": "1",
+  "timezone": "Etc/UTC",
+  "theme": "light",
+  "style": "1",
+  "locale": "en",
+  "toolbar_bg": "#f1f3f6",
+  "enable_publishing": false,
+  "withdateranges": true,
+  "hide_side_toolbar": false,
+  "allow_symbol_change": true,
+  "container_id": "tradingview_abc123"
+});
+
+function generateURL() {
+  const symbol = document.getElementById('symbol').value;
+  let strikePrice = document.getElementById('strike-price').value;
+  if(!strikePrice.includes('.0')) strikePrice += '.0';
+  const callPut = document.getElementById('call-put').value;
+  const expDay = document.getElementById('exp-day').value.padStart(2,'0');
+  const expMonth = document.getElementById('exp-month').value.padStart(2,'0');
+  const expYear = document.getElementById('exp-year').value;
+  const optionsSymbol = `${symbol}${expYear}${expMonth}${expDay}${callPut}${strikePrice}`;
+  const url = `https://www.tradingview.com/chart/?symbol=OPRA%3A${encodeURIComponent(optionsSymbol)}`;
+  document.getElementById('generated-url').innerHTML = `Generated URL: <a href="${url}" target="_blank">${url}</a>`;
+}
+
+
+
+//js_nonprofit_start
+function open_nonprofit() {
+  const searchTerm = document.getElementById("input_nonprofit").value;
+  if(searchTerm) {
+    window.open("https://apps.irs.gov/app/eos/",'_blank');
+    window.open("https://www.google.com/search?q="+searchTerm+"+ein",'_blank');
+  } else alert("Please enter a search term.");
+}
+
+//js_nonprofit_end
+
+
+/* ------------------ Login Infos ------------------ */
+
+
+//js_search_start
+
+
+const dropdown = document.getElementById("select_search");
+const search_engines = {
+  bing:{part1:"https://www.bing.com/search?q=",part3:""},
+  bingAI_100_words:{part1:"https://www.bing.com/copilotsearch?q=here forward all answers max 100 words...",part3:""},
+  chat_100_words:{part1:"https://chat.openai.com/?q=here forward all answers max 100 words...,",part3:""},
+  chat_infinite_words:{part1:"https://chat.openai.com/?q=",part3:""},
+  chat_code:{part1:"https://chat.openai.com/?q=give me code..with no blank lines..in python that..,",part3:""},
+  google_100_words :{part1:"https://www.google.com/search?q=here forward all answers max 100 words...",part3:""},
+  maps_google:{part1:"https://www.google.com/maps/place/",part3:""},
+  reddit_subreddit:{part1:"https://www.reddit.com/r/",part3:""},
+  reddit_find_reddits_on_google:{part1:"https://www.google.com/search?q=give+me+table+of+reddit+subreddits+for+question+%22",part3:"%22 in+table+give+which+subreddit+it+is+and+how+many+weekly+visitors+it+has"},
+  scholar_google:{part1:"https://scholar.google.com/scholar?hl=en&as_sdt=0%2C33&q=",part3:""},
+  wiki_en:{part1:"https://en.wikipedia.org/wiki/",part3:""},
+  wiki_fr:{part1:"https://fr.wikipedia.org/wiki/",part3:""},
+  wiki_de:{part1:"https://de.wikipedia.org/wiki/",part3:""},
+  wiktionary:{part1:"https://en.wiktionary.org/wiki/",part3:""},
+  youtube_popular:{part1:"https://www.youtube.com/results?search_query=",part3:"&sp=CAM%253D"},
+};
+
+Object.entries(search_engines).forEach(([name, engine]) => {
+  const option = document.createElement("option");
+  option.value = engine.part1 + "%s" + engine.part3;
+  option.text = name;
+  dropdown.appendChild(option);
+});
+function goToSite() {
+  const baseUrl = dropdown.value;
+  const query = document.getElementById("input_search").value.trim();
+  if (baseUrl) {
+    const url = baseUrl.replace("%s", encodeURIComponent(query));
+    window.open(url, "_blank");
+  }
+}
+
+
+
+//js_search_end
+
+
+
+/* ------------------ Utility Functions ------------------ */
+function open_url(input,url){
+  const val=document.getElementById(input).value.trim();
+  if(val) window.open(url+val,'_blank');
+}
+
+
+
+//js_apotek_start
+
+const configs_apotek = {
+  "apoteket": {
+    part1: "https://www.apoteket.se/sok/?q=",
+    part3: '&sortBy=priceAsc'
+  },
+  "apotek_hjärtat": {
+    part1: "https://www.apotekhjartat.se/search?q=",
+    part3: '&sortBy=Price'
+  },
+  "kronans_apotek": {
+    part1: "https://www.kronansapotek.se/hitta-produkter/?q=",
+    part3: '&sort=PRICE_ASCENDING'
+  },
+  "doz_apotek": {
+    part1: "https://dozapotek.se/catalogsearch/result/?q=",
+    part3: ''
+  },
+  "apotea-online": {
+    part1: "https://www.apotea.se/sok?q=",
+    part3: ''
+  },
+  "meds-online": {
+    part1: "https://www.meds.se/sok/?q=",
+    part3: ''
+  },
+  "apohem-online": {
+    part1: "https://www.apohem.se/sok?q=",
+    part3: ''
+  },
+  "ebay.co.uk-online": {
+    part1: "https://www.ebay.co.uk/sch/i.html?_nkw=",
+    part3: '&_sacat=0&_from=R40&_trksid=p4624852.m570.l1313'
+  },
+  "ebay.de-online": {
+    part1: "https://www.ebay.de/sch/i.html?_nkw=",
+    part3: '&_sacat=0&_from=R40&_trksid=m570.l1313'
+  },
+  "amazon.de": {
+    part1: 'https://www.amazon.de/s?k=',
+    part3: '&crid=2WG9DPQERL4UM&sprefix=6560b%2Caps%2C227&ref=nb_sb_noss_2'
+  },
+  "amazon.co.uk": {
+    part1: 'https://www.amazon.de/s?k=',
+    part3: '&crid=2WG9DPQERL4UM&sprefix=6560b%2Caps%2C227&ref=nb_sb_noss_2'
+  }
+
+
+
+};
+
+const options_apotek = Object.keys(configs_apotek);
+
+const select_apotek = document.getElementById("select_apotek");
+const fragment_apotek = document.createDocumentFragment();
+
+options_apotek.forEach((o) => {
+  const opt = document.createElement("option");
+  opt.value = o;
+  opt.textContent = o;
+  fragment_apotek.appendChild(opt);
+});
+
+select_apotek.appendChild(fragment_apotek);
+
+function function_apotek_search(type = document.getElementById("select_apotek").value) {
+  const input = document.getElementById("input_apotek").value.trim();
+  const config = configs_apotek[type];
+  if (!config) return;
+
+  const part1 = config.part1 || "";
+  const part3 = config.part3 || "";
+  const url = part1 + encodeURIComponent(input) + part3;
+  window.open(url, "_blank");
+}
+//js_apotek_end
+
+
+
+//js_shopping_start
+
+const configs_shopping = {
+  ebay_north_america_low_to_high_price: {
+    part1: 'https://www.ebay.com/sch/i.html?_nkw=',
+    part3: '&_sacat=0&_from=R40&_sop=15&rt=nc&LH_PrefLoc=1'
+  },
+  ebay_north_america_best_offer: {
+    part1: 'https://www.ebay.com/sch/i.html?_dcat=11776&_fsrp=1&_from=R40&_nkw=',
+    part3: '&_sacat=0&LH_PrefLoc=1&LH_BO=1&_sop=12'
+  },
+  ebay_north_america_not_auction: {
+    part1: 'https://www.ebay.com/sch/i.html?_nkw=',
+    part3: '&_sacat=0&_from=R40&_sop=15&LH_PrefLoc=1&rt=nc&LH_BIN=1'
+  },
+  ebay_north_america_auction: {
+    part1: 'https://www.ebay.com/sch/i.html?_nkw=',
+    part3: '&_sacat=0&_from=R40&LH_Auction=1&rt=nc&LH_PrefLoc=3'
+  },
+  ebay_best_offer_north_america: {
+    part1: 'https://www.ebay.com/sch/i.html?_dcat=11776&_fsrp=1&rt=nc&_from=R40&_nkw=',
+    part3: '&_sacat=0&_sop=15&LH_PrefLoc=1&LH_BO=1'
+  },
+  ebay_500_miles: {
+    part1: 'https://www.ebay.com/sch/i.html?_dcat=31510&_fsrp=1&_from=R40&_nkw=',
+    part3: '&_sacat=0&LH_PrefLoc=99&_stpos=22401&_sadis=500&_fspt=1&_sop=15'
+  },
+  ebay_best_offer_500_miles: {
+    part1: 'https://www.ebay.com/sch/i.html?_dcat=31510&_fsrp=1&LH_BO=1&rt=nc&_from=R40&LH_PrefLoc=99&_nkw=',
+    part3: '&_sacat=0&_sop=15&_stpos=22401&_sadis=500&_fspt=1'
+  },
+  amazon_price_sort: {
+    part1: 'https://www.amazon.com/s?k=',
+    part3: '&rh=n%3A21513508011%2Cp_76%3A2661625011&s=price-asc-rank&dc&ds=v1%3AWwUsyqptEjxjyijx6lNLlqia1wnpj1MrRxyHxE4NyrY&crid=326K7KT22CD2O&qid=1776526952&rnid=2661623011&sprefix=anthocyanins%2Caps%2C479&ref=sr_nr_p_76_1'
+  },
+  amazon_featured: {
+    part1: 'https://www.amazon.com/s?k=',
+    part3: ''
+  },
+  walmart_search: {
+    part1: 'https://www.walmart.com/search?q=',
+    part3: '&sort=price_low'
+  },
+  lowes_search: {
+    part1: 'https://www.lowes.com/search?searchTerm=',
+    part3: '&sortMethod=sortBy_priceLowToHigh&inStock=1&rollUpVariants=0'
+  },
+  home_depot_search: {
+    part1: 'https://www.homedepot.com/b/Pick-Up-Today/N-5yc1vZ1z175a5/Ntk-elastic/Ntt- ',
+    part3: '?NCNI-5&sortby=price&sortorder=asc'
+  },
+  ebay_germany: {
+    part1: 'https://www.ebay.de/sch/i.html?_nkw=',
+    part3: '&_sacat=0&_from=R40&_sop=15&rt=nc&LH_PrefLoc=3'
+  },
+  amazon_germany: {
+    part1: 'https://www.amazon.de/s?k=',
+    part3: '&crid=2WG9DPQERL4UM&sprefix=6560b%2Caps%2C227&ref=nb_sb_noss_2'
+  }
+};
+
+const options_shopping = Object.keys(configs_shopping);
+
+const select_shopping = document.getElementById("select_shopping");
+const fragment_shopping = document.createDocumentFragment();
+
+options_shopping.forEach((o) => {
+  const opt = document.createElement("option");
+  opt.value = o;
+  opt.textContent = o;
+  fragment_shopping.appendChild(opt);
+});
+
+select_shopping.appendChild(fragment_shopping);
+
+function function_shopping_search(type = document.getElementById("select_shopping").value) {
+  const input = document.getElementById("input_shopping_search").value.trim();
+  const config = configs_shopping[type];
+  if (!config) return;
+
+  const part1 = config.part1 || "";
+  const part3 = config.part3 || "";
+  const url = part1 + encodeURIComponent(input) + part3;
+  window.open(url, "_blank");
+}
+
+function run_selected_search() {
+  function_shopping_search();
+}
+
+//js_shopping_end
+
+
+function open_used(){
+  const query = document.getElementById("input_used").value.trim();
+  if(!query){ alert("Please type something to search."); return; }
+  const urls=[ "https://fredericksburg.craigslist.org/search/sss?postal=22401&query=__used__&search_distance=10&sort=priceasc#search=2~gallery~0",
+               "https://www.ebay.com/sch/i.html?_from=R40&_stpos=22401&_nkw=__used__&_sacat=0&_fspt=1&_sadis=25&_fcid=1&LH_PrefLoc=99&_sop=15",
+               "https://www.facebook.com/marketplace/103795126325698/search?deliveryMethod=local_pick_up&sortBy=price_ascend&query=__used__&exact=false"];
+  urls.forEach(url=>window.open(url.replace("__used__",encodeURIComponent(query)),'_blank'));
+}
+
+document.getElementById("book_stuff").onclick = ()=> {
+  [
+   //"https://play.google.com/books",
+   //radio_station_online,//orchestral?
+   epub_to_speech_site,
+   ].forEach(url=>window.open(url,'_blank'));
+}
+
+document.getElementById("browse").onclick = ()=> {
+  [
+   "https://play.google.com/books",
+   "https://docs.google.com/spreadsheets/d/1Xkx2vUOwBQxOT_iouuOGcNCV9EbjsEU58OR3Z7BJLws/edit?pli=1&gid=207632431#gid=207632431",
+   "https://x.com/home",
+   "https://www.reddit.com/message/inbox/",
+   "https://www.facebook.com/",
+
+   //"https://www.facebook.com/marketplace/103795126325698/search?deliveryMethod=local_pick_up&sortBy=price_ascend&query=bicycle&exact=false",
+   "https://keep.google.com/"
+
+   ].forEach(url=>window.open(url,'_blank'));
+}
+
+
+
+const brands_coq10 = [];
+
+brands_coq10.push("zebora");
+brands_coq10.push("nature");
+brands_coq10.push("140");
+brands_coq10.push("target");
+brands_coq10.push("foster");
+brands_coq10.push("walgreen");
+brands_coq10.push("doctors best");
+brands_coq10.push("vitacost");
+brands_coq10.push("omogs");
+brands_coq10.push("kirkland");
+
+
+const coq10_ebay_best = "https://www.ebay.com/sch/i.html?_dcat=11776&_fsrp=1&_from=R40&_nkw=coq10 ---search---&_sacat=0&LH_BO=1&LH_PrefLoc=1&_sop=15"
+
+
+
+const coq10_best_offer = document.getElementById('coq10_best_offer');
+brands_coq10.forEach(brand => {
+  const option = document.createElement('option');
+  option.value = brand;
+  option.textContent = brand.charAt(0).toUpperCase()+brand.slice(1);
+  coq10_best_offer.appendChild(option);
+});
+
+
+coq10_best_offer.onchange = () => {
+  const brand = coq10_best_offer.value;
+  if(brand) window.open(coq10_ebay_best.replace('---search---',encodeURIComponent(brand)),'_blank');
+};
+
+
+
+/*push to github
+python git__push_info34.py
+https://www.pythonanywhere.com/user/info34/consoles/
+
+*/
+
+</script>
+</html>
+
+
+
+
