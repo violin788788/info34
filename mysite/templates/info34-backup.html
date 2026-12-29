@@ -466,6 +466,8 @@ function ebay_how_long_been_there() {
 //js_languages_start
 
 
+
+
 const urls_languages = [
   {name: "Bundestag",url: "https://www.youtube.com/@bundestag/streams"},
   {name: "Deutsch-Euronews 24/7",url: "https://www.youtube.com/embed/CQ3KsEbsYHs"},
@@ -479,21 +481,15 @@ const urls_languages = [
   {name: "Bloomberg 24/7", url: "https://www.youtube.com/embed/iEpJwprxDdk"},
   {name: "GBNews 24/7", url: "https://www.youtube.com/embed/ZAJk8gdFKqs"}
 ];
-
-
-
 const container_languages = document.getElementById("div_languages");
-
 // create the select
 const select = document.createElement("select");
 select.id = "select_languages";
-
 // placeholder option
 const placeholder = document.createElement("option");
 placeholder.value = "";
 placeholder.textContent = "-- choose a stream --";
 select.appendChild(placeholder);
-
 // generate options from the dictionary
 urls_languages.forEach(item => {
   const opt = document.createElement("option");
@@ -501,18 +497,14 @@ urls_languages.forEach(item => {
   opt.textContent = item.name;
   select.appendChild(opt);
 });
-
 // iframe container (also generated in JS)
 const iframeContainer = document.createElement("div");
 iframeContainer.id = "iframe_container";
 iframeContainer.style.marginTop = "20px";
-
 // selection logic
 select.onchange = () => {
   const url = select.value;
-
   if (!url) return;
-
   if (url.includes("embed")) {
     iframeContainer.innerHTML =
       `<iframe width="560" height="315" src="${url}" frameborder="0" allowfullscreen></iframe>`;
@@ -520,7 +512,6 @@ select.onchange = () => {
     window.open(url, "_blank");
   }
 };
-
 // add everything to the page
 container_languages.appendChild(select);
 container_languages.appendChild(iframeContainer);
