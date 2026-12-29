@@ -50,27 +50,27 @@
 <input type="number" id="exp-day" placeholder="Day" onchange="generateURL()">
 <input type="number" id="exp-year" placeholder="Year" onchange="generateURL()">
 <div id="generated-url"></div>
-<br>
+
+<br><br>
 
 
-
-
-<div id="show_channel"></div>
-<br>
 <button id="book_stuff">book_stuff</button>
 <button id="browse">browse</button>
+
 <br><br>
-<div>
-  <select id="select_link">
+
+
+<select id="select_link">
     <option value="">url</option>
-  </select>
-</div>
-<br>
+</select>
 <textarea id="input_search" placeholder="search" rows="4" style="height: 80px;"></textarea>
-<br>
 <select id="select_search"></select>
 <button onclick="goToSite()">Go</button>
+
+
 <br><br>
+
+
 <input type="text" id="input_used" placeholder="fb marketplace/craigslist/local ebay">
 <button onclick="open_used()">fb marketplace/craigslist/local ebay</button>
 <br><br>
@@ -78,7 +78,6 @@
 <input  type="text"
         id="input_apotek"
         placeholder="input_apotek">
-<br>
 <select id="select_apotek"></select>
 <button onclick="function_apotek_search()">
   select_apotek
@@ -93,7 +92,6 @@
 <input  type="text"
         id="input_shopping_search"
         placeholder="ebay/amazon input">
-<br>
 <select id="select_shopping"></select>
 <button onclick="function_shopping_search()">
   ebay/amazon/walmart/whatever search
@@ -166,12 +164,12 @@
 
 
 
-<!--html_youtube_channels_start-->
+<!--html_languages_start-->
 
-<div id="container_youtube"></div>
+<div id="div_languages"></div>
 
 
-<!--html_youtube_channels_end-->
+<!--html_languages_end-->
 
 
 
@@ -465,58 +463,72 @@ function ebay_how_long_been_there() {
 }
 
 
-//js_youtube_channels_start
+//js_languages_start
 
 
-const array_youtube_channels = [
-  ["Deutsch-Euronews 24/7","https://www.youtube.com/embed/CQ3KsEbsYHs"],
-  ["Deutsch-OE24 24/7","https://www.youtube.com/embed/ypkZ882E1xg"],
-  ["Francais-Euronews 24/7","https://www.youtube.com/embed/NiRIbKwAejk"],
-  ["France24-24/7","https://www.youtube.com/embed/l8PMl7tUDIE"],
-
-  ["Fox 24/7","https://www.youtube.com/embed/4nMfRpesYfw"],
-  ["Newsmax2 24/7","https://rumble.com/embed/v5xwnen/?pub=4"],
-  ["Bannon 24/7","https://rumble.com/embed/v6jth3u/?pub=4"],
-  ["Bloomberg 24/7","https://www.youtube.com/embed/iEpJwprxDdk"],
-  ["GBNews 24/7","https://www.youtube.com/embed/ZAJk8gdFKqs"],
-
-
+const urls_languages = [
+  {name: "Bundestag",url: "https://www.youtube.com/@bundestag/streams"},
+  {name: "Deutsch-Euronews 24/7",url: "https://www.youtube.com/embed/CQ3KsEbsYHs"},
+  {name: "Deutsch-OE24 24/7",url: "https://www.youtube.com/embed/ypkZ882E1xg"},
+  {name: "Deutsch-ZDF",url: "https://www.zdf.de/magazine/zdfheute-live-102"},
+  {name: "Francais-Euronews 24/7", url: "NiRIbKwAejk"},
+  {name: "France24-24/7", url: "l8PMl7tUDIE"},
+  {name: "Fox 24/7", url: "https://www.youtube.com/embed/4nMfRpesYfw"},
+  {name: "Newsmax2 24/7", url: "https://rumble.com/embed/v5xwnen/?pub=4"},
+  {name: "Bannon 24/7", url: "https://rumble.com/embed/v6jth3u/?pub=4"},
+  {name: "Bloomberg 24/7", url: "https://www.youtube.com/embed/iEpJwprxDdk"},
+  {name: "GBNews 24/7", url: "https://www.youtube.com/embed/ZAJk8gdFKqs"}
 ];
 
-const container_youtube = document.getElementById("container_youtube");
-// Create select
+
+
+const container_languages = document.getElementById("div_languages");
+
+// create the select
 const select = document.createElement("select");
-select.id = "channelSelect";
-// Populate select
-array_youtube_channels.forEach(([name, url]) => {
-  const option = document.createElement("option");
-  option.value = url;
-  option.textContent = name;
-  select.appendChild(option);
+select.id = "select_languages";
+
+// placeholder option
+const placeholder = document.createElement("option");
+placeholder.value = "";
+placeholder.textContent = "-- choose a stream --";
+select.appendChild(placeholder);
+
+// generate options from the dictionary
+urls_languages.forEach(item => {
+  const opt = document.createElement("option");
+  opt.value = item.url;
+  opt.textContent = item.name;
+  select.appendChild(opt);
 });
-// Create iframe
-const iframe = document.createElement("iframe");
-iframe.id = "youtubeFrame";
-iframe.width = "560";
-iframe.height = "315";
-iframe.src = ""; // starts empty
-iframe.frameBorder = "0";
-iframe.allowFullscreen = true;
-// Add elements to container
-container_youtube.appendChild(select);
-container_youtube.appendChild(document.createElement("br"));
-container_youtube.appendChild(iframe);
-// Change iframe when selecting
-select.addEventListener("change", () => {
-  iframe.src = select.value;
-});
-// Optional: load first channel automatically
-iframe.src = array_youtube_channels[0][1];
+
+// iframe container (also generated in JS)
+const iframeContainer = document.createElement("div");
+iframeContainer.id = "iframe_container";
+iframeContainer.style.marginTop = "20px";
+
+// selection logic
+select.onchange = () => {
+  const url = select.value;
+
+  if (!url) return;
+
+  if (url.includes("embed")) {
+    iframeContainer.innerHTML =
+      `<iframe width="560" height="315" src="${url}" frameborder="0" allowfullscreen></iframe>`;
+  } else {
+    window.open(url, "_blank");
+  }
+};
+
+// add everything to the page
+container_languages.appendChild(select);
+container_languages.appendChild(iframeContainer);
 
 
 
 
-//js_youtube_channels_end
+//js_languages_end
 
 
 
