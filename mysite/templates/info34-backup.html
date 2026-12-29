@@ -466,13 +466,16 @@ function ebay_how_long_been_there() {
 //js_languages_start
 
 
-
-
 const urls_languages = [
   {name: "Bundestag",url: "https://www.youtube.com/@bundestag/streams"},
   {name: "Deutsch-Euronews 24/7",url: "https://www.youtube.com/embed/CQ3KsEbsYHs"},
   {name: "Deutsch-OE24 24/7",url: "https://www.youtube.com/embed/ypkZ882E1xg"},
   {name: "Deutsch-ZDF",url: "https://www.zdf.de/magazine/zdfheute-live-102"},
+  {name: "Francais-Assemblee-nationale", url: "https://www.youtube.com/@Assemblee-nationale/streams"},
+  {name: "Francais-Senat de France", url: "https://www.youtube.com/@senat/streams"},
+
+
+
   {name: "Francais-Euronews 24/7", url: "NiRIbKwAejk"},
   {name: "France24-24/7", url: "l8PMl7tUDIE"},
   {name: "Fox 24/7", url: "https://www.youtube.com/embed/4nMfRpesYfw"},
@@ -481,15 +484,21 @@ const urls_languages = [
   {name: "Bloomberg 24/7", url: "https://www.youtube.com/embed/iEpJwprxDdk"},
   {name: "GBNews 24/7", url: "https://www.youtube.com/embed/ZAJk8gdFKqs"}
 ];
+
+
+
 const container_languages = document.getElementById("div_languages");
+
 // create the select
 const select = document.createElement("select");
 select.id = "select_languages";
+
 // placeholder option
 const placeholder = document.createElement("option");
 placeholder.value = "";
 placeholder.textContent = "-- choose a stream --";
 select.appendChild(placeholder);
+
 // generate options from the dictionary
 urls_languages.forEach(item => {
   const opt = document.createElement("option");
@@ -497,14 +506,18 @@ urls_languages.forEach(item => {
   opt.textContent = item.name;
   select.appendChild(opt);
 });
+
 // iframe container (also generated in JS)
 const iframeContainer = document.createElement("div");
 iframeContainer.id = "iframe_container";
 iframeContainer.style.marginTop = "20px";
+
 // selection logic
 select.onchange = () => {
   const url = select.value;
+
   if (!url) return;
+
   if (url.includes("embed")) {
     iframeContainer.innerHTML =
       `<iframe width="560" height="315" src="${url}" frameborder="0" allowfullscreen></iframe>`;
@@ -512,6 +525,7 @@ select.onchange = () => {
     window.open(url, "_blank");
   }
 };
+
 // add everything to the page
 container_languages.appendChild(select);
 container_languages.appendChild(iframeContainer);
@@ -982,8 +996,13 @@ coq10_best_offer.onchange = () => {
 
 
 /*push to github
+
 python git__push_info34.py
+
 https://www.pythonanywhere.com/user/info34/consoles/
+
+https://www.pythonanywhere.com/user/info34/consoles/47686754/
+
 
 */
 
