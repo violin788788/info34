@@ -27,6 +27,17 @@
 </head>
 
 <body>
+
+<div id="debug"
+     style="white-space:pre;
+            background:#f8f8f8;
+            color:#000;
+            padding:10px;
+            border:1px solid #ccc;">
+</div>
+
+
+
 <div id="links">
     {% for page in pages %}
         <a href="{{ url_for(page) }}" target="_blank" rel="noopener noreferrer">
@@ -154,18 +165,8 @@
 <!--html_audio_player_end-->
 
 
-
-<!--html_tts-reader-widget_start-->
-<div id="tts-highlight-widget"></div>
-<!--html_tts-reader-widget_end-->
-
-
-
-
 <!--html_languages_start-->
-
 <div id="div_languages"></div>
-
 <!--html_languages_end-->
 
 
@@ -177,6 +178,22 @@
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
 <script>
+
+
+window.onerror = function (msg, url, line, col, error) {
+  const dbg = document.getElementById("debug");
+  if (dbg) {
+    dbg.textContent +=
+      "ERROR: " + msg + "\n" +
+      "URL: " + url + "\n" +
+      "Line: " + line + ", Column: " + col + "\n" +
+      (error && error.stack ? "Stack:\n" + error.stack + "\n" : "") +
+      "\n----------------------\n";
+  } else {
+    alert("JS ERROR:\n" + msg + "\nLine: " + line);
+  }
+};
+
 
 //js_whatever_start
 //js_whatever_end
@@ -239,95 +256,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (player) player.volume = 0.1;
 });
 //js_audio player volume is just at 10%_end
-
-
-//js_tts reader_start
-
-
-(function() {
-  const container = document.getElementById("tts-highlight-widget");
-  container.style.cssText = "display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; max-width: 450px; font-family: sans-serif; margin: 10px 0;";
-
-  if (!("speechSynthesis" in window)) {
-    container.textContent = "Sorry, your browser does not support text-to-speech.";
-    return;
-  }
-
-  const synth = window.speechSynthesis;
-
-  // Voice/Language Dropdown
-  const voiceSelect = document.createElement("select");
-  voiceSelect.style.cssText = "padding: 6px; flex: 1 1 180px;";
-
-  // Buttons
-  const playBtn = document.createElement("button");
-  playBtn.textContent = "🔊 Read Highlighted";
-  playBtn.style.cssText = "padding: 6px 12px; cursor: pointer;";
-
-  const pauseBtn = document.createElement("button");
-  pauseBtn.textContent = "⏸ Pause";
-  pauseBtn.style.cssText = "padding: 6px 12px; cursor: pointer;";
-
-  const stopBtn = document.createElement("button");
-  stopBtn.textContent = "⏹ Stop";
-  stopBtn.style.cssText = "padding: 6px 12px; cursor: pointer;";
-
-  let voices = [];
-
-  function populateVoices() {
-    voices = synth.getVoices();
-    voiceSelect.innerHTML = "";
-    voices.forEach((voice, index) => {
-      const option = document.createElement("option");
-      option.textContent = `${voice.name} (${voice.lang})`;
-      option.value = index;
-      voiceSelect.appendChild(option);
-    });
-  }
-
-  populateVoices();
-  if (speechSynthesis.onvoiceschanged !== undefined) {
-    speechSynthesis.onvoiceschanged = populateVoices;
-  }
-
-  // Read only the highlighted text
-  playBtn.onclick = () => {
-    if (synth.paused) {
-      synth.resume();
-      return;
-    }
-
-    // Grab the currently highlighted text on the page
-    const selectedText = window.getSelection().toString().trim();
-
-    if (!selectedText) {
-      alert("Please highlight some text on the page first!");
-      return;
-    }
-
-    synth.cancel(); // Stop any current speech
-
-    const utterance = new SpeechSynthesisUtterance(selectedText);
-    const selectedVoice = voices[voiceSelect.value];
-    if (selectedVoice) {
-      utterance.voice = selectedVoice;
-      utterance.lang = selectedVoice.lang;
-    }
-
-    synth.speak(utterance);
-  };
-
-  pauseBtn.onclick = () => {
-    if (synth.speaking && !synth.paused) synth.pause();
-  };
-
-  stopBtn.onclick = () => {
-    synth.cancel();
-  };
-
-  container.append(voiceSelect, playBtn, pauseBtn, stopBtn);
-})();
-//js_tts reader_end
 
 
 
@@ -515,6 +443,8 @@ function ebay_how_long_been_there() {
 //js_ebay how long on ebay_end
 
 
+
+
 //js_languages_start
 
 
@@ -526,59 +456,41 @@ const urls_languages = [
   {name: "Deutsch-ZDF",url: "https://www.zdf.de/magazine/zdfheute-live-102"},
   {name: "Francais-Assemblee-nationale", url: "https://www.youtube.com/@Assemblee-nationale/streams"},
   {name: "Francais-Senat de France", url: "https://www.youtube.com/@senat/streams"},
-  {name: "Francais-Euronews 24/7", url: "NiRIbKwAejk"},
+  {name: "Francais-Euronews 24/7", url: "https://www.youtube.com/embed/NiRIbKwAejk"},
   {name: "France24-24/7", url: "https://www.youtube.com/embed/l8PMl7tUDIE"},
   {name: "Fox 24/7", url: "https://www.youtube.com/embed/4nMfRpesYfw"},
   {name: "CSPAN", url: "https://www.youtube.com/@CSPAN"},
-  {name: "Fox 24/7", url: "https://www.youtube.com/embed/4nMfRpesYfw"},
   {name: "Newsmax2 24/7", url: "https://rumble.com/embed/v5xwnen/?pub=4"},
   {name: "Bannon 24/7", url: "https://rumble.com/embed/v6jth3u/?pub=4"},
   {name: "Bloomberg 24/7", url: "https://www.youtube.com/embed/iEpJwprxDdk"},
   {name: "GBNews 24/7", url: "https://www.youtube.com/embed/ZAJk8gdFKqs"}
 ];
 
-
-
-const container_languages = document.getElementById("div_languages");
-
-// create the select
-const select = document.createElement("select");
-select.id = "select_languages";
-
-// placeholder option
-const placeholder = document.createElement("option");
-placeholder.value = "";
-placeholder.textContent = "-- choose a stream --";
+const container_languages=document.getElementById("div_languages");
+const select=document.createElement("select");
+select.id="select_languages";
+const placeholder=document.createElement("option");
+placeholder.value="";
+placeholder.textContent="-- choose a stream --";
 select.appendChild(placeholder);
-
-// generate options from the dictionary
-urls_languages.forEach(item => {
-  const opt = document.createElement("option");
-  opt.value = item.url;
-  opt.textContent = item.name;
-  select.appendChild(opt);
+urls_languages.forEach(item=>{
+const opt=document.createElement("option");
+opt.value=item.url;
+opt.textContent=item.name;
+select.appendChild(opt);
 });
-
-// iframe container (also generated in JS)
-const iframeContainer = document.createElement("div");
-iframeContainer.id = "iframe_container";
-iframeContainer.style.marginTop = "20px";
-
-// selection logic
-select.onchange = () => {
-  const url = select.value;
-
-  if (!url) return;
-
-  if (url.includes("embed")) {
-    iframeContainer.innerHTML =
-      `<iframe width="560" height="315" src="${url}" frameborder="0" allowfullscreen></iframe>`;
-  } else {
-    window.open(url, "_blank");
-  }
+const iframeContainer=document.createElement("div");
+iframeContainer.id="iframe_container";
+iframeContainer.style.marginTop="20px";
+select.onchange=()=>{
+const url=select.value;
+if(!url)return;
+if(url.includes("embed")){
+iframeContainer.innerHTML=`<iframe width="560" height="315" src="${url}" frameborder="0" allowfullscreen></iframe>`;
+}else{
+window.open(url,"_blank");
+}
 };
-
-// add everything to the page
 container_languages.appendChild(select);
 container_languages.appendChild(iframeContainer);
 
