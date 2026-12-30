@@ -149,32 +149,9 @@
 
 
 
-
-
 <!--html_audio_player_start-->
-
-<div id="div_mp3s">
-  {% if mp3_files %}
-    <label for="select_mp3">MP3 files</label>
-    <select id="select_mp3">
-      {% for mp3 in mp3_files %}
-        <option value="{{ url_for('static', filename=mp3) }}">{{ mp3 }}</option>
-      {% endfor %}
-    </select>
-    <br><br>
-    <audio id="audio_player" controls loop autoplay preload="metadata" style="width: 100%; max-width: 480px;">
-      <source id="audio_source" src="{{ url_for('static', filename=mp3_files[0]) }}" type="audio/mpeg">
-      Your browser does not support the audio element.
-    </audio>
-  {% else %}
-    <p>No MP3 files found in static.</p>
-  {% endif %}
-</div>
-
-<!--html_audio_player_end-->
-
 <div id="audio_player"></div>
-
+<!--html_audio_player_end-->
 
 
 
@@ -189,11 +166,7 @@
 
 <div id="div_languages"></div>
 
-
 <!--html_languages_end-->
-
-
-
 
 
 
@@ -204,36 +177,59 @@
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
 <script>
+
 //js_whatever_start
 //js_whatever_end
 
 
 
-  // Example: Jinja passes the list of MP3 files into JS
-const mp3Files = {{ mp3_files | tojson }};
+//js_audio_player_start
 
-const container_audio_player = document.getElementById("audio_player");
 
-// Create the audio element
-const audio = document.createElement("audio");
-audio.controls = true;
-audio.loop = true;
-audio.autoplay = true;
-audio.preload = "metadata";
-audio.style.width = "100%";
-audio.style.maxWidth = "480px";
-
-// Create the source element
-const source = document.createElement("source");
-source.src = mp3Files.length > 0 ? "{{ url_for('static', filename='') }}" + mp3Files[0] : "";
-source.type = "audio/mpeg";
-
-// Attach source → audio → div
+const mp3_files={{ mp3_files|tojson }};
+const container_audio=document.getElementById("audio_player");
+if(mp3_files.length>0){
+const label=document.createElement("label");
+label.textContent="MP3 files";
+label.setAttribute("for","select_mp3");
+const select=document.createElement("select");
+select.id="select_mp3";
+mp3_files.forEach(mp3=>{
+const option=document.createElement("option");
+option.value=`/static/${mp3}`;
+option.textContent=mp3;
+select.appendChild(option);
+});
+const audio=document.createElement("audio");
+audio.id="audio_player_element";
+audio.controls=true;
+audio.loop=true;
+audio.autoplay=true;
+audio.preload="metadata";
+audio.style.width="100%";
+audio.style.maxWidth="480px";
+const source=document.createElement("source");
+source.id="audio_source";
+source.src=`/static/${mp3_files[0]}`;
+source.type="audio/mpeg";
 audio.appendChild(source);
-container_audio_player.appendChild(audio);
+container_audio.appendChild(label);
+container_audio.appendChild(select);
+container_audio.appendChild(document.createElement("br"));
+container_audio.appendChild(document.createElement("br"));
+container_audio.appendChild(audio);
+select.addEventListener("change",()=>{
+source.src=select.value;
+audio.load();
+audio.play();
+});
+}else{
+container_audio.textContent="No MP3 files found in static.";
+}
 
 
 
+//js_audio_player_end
 
 
 
@@ -530,11 +526,10 @@ const urls_languages = [
   {name: "Deutsch-ZDF",url: "https://www.zdf.de/magazine/zdfheute-live-102"},
   {name: "Francais-Assemblee-nationale", url: "https://www.youtube.com/@Assemblee-nationale/streams"},
   {name: "Francais-Senat de France", url: "https://www.youtube.com/@senat/streams"},
-
-
-
   {name: "Francais-Euronews 24/7", url: "NiRIbKwAejk"},
-  {name: "France24-24/7", url: "l8PMl7tUDIE"},
+  {name: "France24-24/7", url: "https://www.youtube.com/embed/l8PMl7tUDIE"},
+  {name: "Fox 24/7", url: "https://www.youtube.com/embed/4nMfRpesYfw"},
+  {name: "CSPAN", url: "https://www.youtube.com/@CSPAN"},
   {name: "Fox 24/7", url: "https://www.youtube.com/embed/4nMfRpesYfw"},
   {name: "Newsmax2 24/7", url: "https://rumble.com/embed/v5xwnen/?pub=4"},
   {name: "Bannon 24/7", url: "https://rumble.com/embed/v6jth3u/?pub=4"},
