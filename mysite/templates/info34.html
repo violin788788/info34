@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-    #countdown_1{color:white;}
-    #countdown_2{color:white;}
-    #countdown_3{color:white;}
-    #countdown_4{color:white;}
-    #countdown_5{color:white;}
-    #countdown_6{color:white;}
-    #countdown_7{color:white;}
+
+    /* Make all text white */
+    body {
+      color: white;
+      background: url('/static/rev.jpg') top left/contain repeat fixed;
+    }
+
 
     *{font-size:20px;font-weight:bold;}
     select{width:200px;}
@@ -25,6 +25,7 @@
     </style>
 
 </head>
+
 <body>
 <div id="links">
     {% for page in pages %}
@@ -123,9 +124,15 @@
 <br>
 
 
+
+
 <!--html_coq10_start-->
-<select id="coq10_best_offer"><option value="">best coq10</option></select>
+
+<div id="coq10_lookup"></div>
+
 <!--html_coq10_end-->
+
+
 
 <!--html_countdowns_start-->
 <div id="countdowns_container"></div>
@@ -145,6 +152,7 @@
 
 
 <!--html_audio_player_start-->
+
 <div id="div_mp3s">
   {% if mp3_files %}
     <label for="select_mp3">MP3 files</label>
@@ -162,7 +170,13 @@
     <p>No MP3 files found in static.</p>
   {% endif %}
 </div>
+
 <!--html_audio_player_end-->
+
+
+
+
+
 
 <!--html_tts-reader-widget_start-->
 <div id="tts-highlight-widget"></div>
@@ -190,9 +204,16 @@
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
 <script>
-
 //js_whatever_start
 //js_whatever_end
+
+//js_audio player volume is just at 10%_start
+document.addEventListener("DOMContentLoaded", () => {
+  const player = document.getElementById("audio_player");
+  if (player) player.volume = 0.1;
+});
+//js_audio player volume is just at 10%_end
+
 
 //js_tts reader_start
 
@@ -291,7 +312,7 @@
 
   // Create Input Box
   const inputLabel = document.createElement("label");
-  inputLabel.innerHTML = "<strong>Enter text:</strong>";
+  inputLabel.innerHTML = "<strong>text to translate:</strong>";
   const inputBox = document.createElement("textarea");
   inputBox.rows = 4;
   inputBox.style.cssText = "width: 100%; margin-top: 4px; box-sizing: border-box;";
@@ -311,7 +332,7 @@
 
   // Create Output Box
   const outputLabel = document.createElement("label");
-  outputLabel.innerHTML = "<strong>Translation:</strong>";
+  outputLabel.innerHTML = "<strong>translated text:</strong>";
   const outputBox = document.createElement("textarea");
   outputBox.rows = 4;
   outputBox.readOnly = true;
@@ -451,23 +472,21 @@ container.insertAdjacentHTML("beforeend", "<br><br>");
 
 
 
-
+//js_ebay how long on ebay_start
 
 function ebay_how_long_been_there() {
   const ebayUrl = document.getElementById("ebayUrl").value;
-
   const match = ebayUrl.match(/\/itm\/(\d+)/);
   if (!match) {
     alert("Invalid eBay URL");
     return;
   }
-
   const itemNumber = match[1];
-
   const watchCountUrl = `https://www.watchcount.com/live/${itemNumber}/-/all?site=EBAY_US`;
-
   window.open(watchCountUrl, "_blank");
 }
+
+//js_ebay how long on ebay_end
 
 
 //js_languages_start
@@ -609,7 +628,7 @@ const array_links = [
   ["protonmail", "https://mail.proton.me/u/0/inbox"],
   ["python0-templates-info34", "https://www.pythonanywhere.com/user/info34/files/home/info34/mysite/templates/info34.html?edit"],
   ["python1-web-info34", "https://www.pythonanywhere.com/user/info34/webapps/#tab_id_info34_pythonanywhere_com"],
-  ["python2-console-info34", "https://www.pythonanywhere.com/user/info34/consoles/"],
+  ["python2-console-info34", "https://www.pythonanywhere.com/user/info34/consoles/47686754/"],
   ["python3-files-info34", "https://www.pythonanywhere.com/user/info34/files/home/info34"],
   ["python4-login", "https://www.pythonanywhere.com/login/?next=/"],
   ["radio_station_online",radio_station_online],
@@ -957,41 +976,53 @@ document.getElementById("browse").onclick = ()=> {
    ].forEach(url=>window.open(url,'_blank'));
 }
 
+//js_coq10_start
 
-
-const brands_coq10 = [];
-
-brands_coq10.push("zebora");
-brands_coq10.push("nature");
-brands_coq10.push("140");
-brands_coq10.push("target");
-brands_coq10.push("foster");
-brands_coq10.push("walgreen");
-brands_coq10.push("doctors best");
-brands_coq10.push("vitacost");
-brands_coq10.push("omogs");
-brands_coq10.push("kirkland");
-
-
-const coq10_ebay_best = "https://www.ebay.com/sch/i.html?_dcat=11776&_fsrp=1&_from=R40&_nkw=coq10 ---search---&_sacat=0&LH_BO=1&LH_PrefLoc=1&_sop=15"
+const brands_coq10 = [
+  "zebora",
+  "nature",
+  "140",
+  "target",
+  "foster",
+  "walgreen",
+  "doctors best",
+  "vitacost",
+  "omogs",
+  "kirkland",
+  "cozynol"
+];
 
 
 
-const coq10_best_offer = document.getElementById('coq10_best_offer');
-brands_coq10.forEach(brand => {
-  const option = document.createElement('option');
-  option.value = brand;
-  option.textContent = brand.charAt(0).toUpperCase()+brand.slice(1);
-  coq10_best_offer.appendChild(option);
-});
+// Get the container div
+const div = document.getElementById("coq10_lookup");
 
+// Build the select dropdown
+div.innerHTML = `
+  <label for="coq10_select">COQ10 Brand Lookup</label><br>
+  <select id="coq10_select">
+    <option value="">-- choose brand --</option>
+    ${brands_coq10.map(b => `<option value="${b}">${b}</option>`).join("")}
+  </select>
+`;
 
-coq10_best_offer.onchange = () => {
-  const brand = coq10_best_offer.value;
-  if(brand) window.open(coq10_ebay_best.replace('---search---',encodeURIComponent(brand)),'_blank');
+// Add behavior: open eBay search when selected
+document.getElementById("coq10_select").onchange = e => {
+  const brand = e.target.value;
+  if (!brand) return;
+
+  const url =
+    `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(brand)}+coq10&_sacat=0&_from=R40&LH_PrefLoc=3&_sop=15`;
+
+  window.open(url, "_blank");
 };
 
 
+//js_coq10_end
+
+
+//js_whatever_start
+//js_whatever_end
 
 /*push to github
 
@@ -1000,7 +1031,6 @@ python git__push_info34.py
 https://www.pythonanywhere.com/user/info34/consoles/
 
 https://www.pythonanywhere.com/user/info34/consoles/47686754/
-
 
 */
 
