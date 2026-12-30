@@ -173,7 +173,7 @@
 
 <!--html_audio_player_end-->
 
-
+<div id="audio_player"></div>
 
 
 
@@ -206,6 +206,36 @@
 <script>
 //js_whatever_start
 //js_whatever_end
+
+
+
+  // Example: Jinja passes the list of MP3 files into JS
+const mp3Files = {{ mp3_files | tojson }};
+
+const container_audio_player = document.getElementById("audio_player");
+
+// Create the audio element
+const audio = document.createElement("audio");
+audio.controls = true;
+audio.loop = true;
+audio.autoplay = true;
+audio.preload = "metadata";
+audio.style.width = "100%";
+audio.style.maxWidth = "480px";
+
+// Create the source element
+const source = document.createElement("source");
+source.src = mp3Files.length > 0 ? "{{ url_for('static', filename='') }}" + mp3Files[0] : "";
+source.type = "audio/mpeg";
+
+// Attach source → audio → div
+audio.appendChild(source);
+container_audio_player.appendChild(audio);
+
+
+
+
+
 
 //js_audio player volume is just at 10%_start
 document.addEventListener("DOMContentLoaded", () => {
