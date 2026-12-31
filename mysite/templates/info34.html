@@ -74,16 +74,15 @@
 
 <!--book_stuff_end-->
 
+
+
 <!--browse_start-->
 
-<div id="div_browse"></div>
+<button id="button_browse">browse</button>
+
 <script>
 document.addEventListener("DOMContentLoaded", () => {
-  const container = document.getElementById("div_browse");
-  // Create the button
-  const btn = document.createElement("button");
-  btn.textContent = "browse";
-  // Add click behavior
+  const btn = document.getElementById("button_browse");
   btn.onclick = () => {
     [
       "https://play.google.com/books",
@@ -94,12 +93,13 @@ document.addEventListener("DOMContentLoaded", () => {
       "https://keep.google.com/"
     ].forEach(url => window.open(url, "_blank"));
   };
-  // Insert button into the div
-  container.appendChild(btn);
 });
 </script>
 
 <!--browse_end-->
+
+
+
 
 <br><br>
 
