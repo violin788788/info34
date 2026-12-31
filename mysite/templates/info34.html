@@ -76,21 +76,27 @@
 
 <!--browse_start-->
 
-<button id="div_browse">browse</button>
+<div id="div_browse"></div>
 <script>
-document.getElementById("div_browse").onclick = ()=> {
-  [
-   "https://play.google.com/books",
-   "https://docs.google.com/spreadsheets/d/1Xkx2vUOwBQxOT_iouuOGcNCV9EbjsEU58OR3Z7BJLws/edit?pli=1&gid=207632431#gid=207632431",
-   "https://x.com/home",
-   "https://www.reddit.com/message/inbox/",
-   "https://www.facebook.com/",
-
-   //"https://www.facebook.com/marketplace/103795126325698/search?deliveryMethod=local_pick_up&sortBy=price_ascend&query=bicycle&exact=false",
-   "https://keep.google.com/"
-
-   ].forEach(url=>window.open(url,'_blank'));
-}
+document.addEventListener("DOMContentLoaded", () => {
+  const container = document.getElementById("div_browse");
+  // Create the button
+  const btn = document.createElement("button");
+  btn.textContent = "browse";
+  // Add click behavior
+  btn.onclick = () => {
+    [
+      "https://play.google.com/books",
+      "https://docs.google.com/spreadsheets/d/1Xkx2vUOwBQxOT_iouuOGcNCV9EbjsEU58OR3Z7BJLws/edit?pli=1&gid=207632431#gid=207632431",
+      "https://x.com/home",
+      "https://www.reddit.com/message/inbox/",
+      "https://www.facebook.com/",
+      "https://keep.google.com/"
+    ].forEach(url => window.open(url, "_blank"));
+  };
+  // Insert button into the div
+  container.appendChild(btn);
+});
 </script>
 
 <!--browse_end-->
