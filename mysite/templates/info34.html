@@ -48,26 +48,52 @@
 <br>
 <a href="https://vote34.pythonanywhere.com/" target="_blank">vote34</a>
 <br>
-<div id="tradingview_abc123" style="height:400px;"></div>
-<div class="tradingview-widget-container"></div>
-<!-- TradingView Options Generator -->
-<h2>TradingView Options Search</h2>
-<input type="text" id="symbol" value="SPY" onchange="generateURL()">
-<select id="call-put" onchange="generateURL()">
-  <option value="C">Call</option>
-  <option value="P">Put</option>
-</select>
-<input type="number" id="strike-price" value="740" onchange="generateURL()">
-<input type="number" id="exp-month" placeholder="Month" onchange="generateURL()">
-<input type="number" id="exp-day" placeholder="Day" onchange="generateURL()">
-<input type="number" id="exp-year" placeholder="Year" onchange="generateURL()">
-<div id="generated-url"></div>
+
+<!--html_tradingview_start-->
+
+<div id="div_tradingview"></div>
+
+
+<!--html_tradingview_end-->
 
 <br><br>
 
+<!--book_stuff_start-->
 
-<button id="book_stuff">book_stuff</button>
-<button id="browse">browse</button>
+<button id="div_book_stuff">book_stuff</button>
+<script>
+    document.getElementById("div_book_stuff").onclick = ()=> {
+      [
+       //"https://play.google.com/books",
+       //radio_station_online,//orchestral?
+       "https://app.readifyai.com/library",
+       //epub_to_speech_site,
+       ].forEach(url=>window.open(url,'_blank'));
+    }
+</script>
+
+<!--book_stuff_end-->
+
+<!--browse_start-->
+
+<button id="div_browse">browse</button>
+<script>
+document.getElementById("div_browse").onclick = ()=> {
+  [
+   "https://play.google.com/books",
+   "https://docs.google.com/spreadsheets/d/1Xkx2vUOwBQxOT_iouuOGcNCV9EbjsEU58OR3Z7BJLws/edit?pli=1&gid=207632431#gid=207632431",
+   "https://x.com/home",
+   "https://www.reddit.com/message/inbox/",
+   "https://www.facebook.com/",
+
+   //"https://www.facebook.com/marketplace/103795126325698/search?deliveryMethod=local_pick_up&sortBy=price_ascend&query=bicycle&exact=false",
+   "https://keep.google.com/"
+
+   ].forEach(url=>window.open(url,'_blank'));
+}
+</script>
+
+<!--browse_end-->
 
 <br><br>
 
@@ -164,21 +190,19 @@
 <div id="audio_player"></div>
 <!--html_audio_player_end-->
 
-
 <!--html_languages_start-->
 <div id="div_languages"></div>
 <!--html_languages_end-->
 
-
-
 <!--html_whatever_start-->
 <!--html_whatever_end-->
-<!--end of all html-->
-</body>
-<script src="https://s3.tradingview.com/tv.js"></script>
-<script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
-<script>
 
+
+<!--<script src="https://s3.tradingview.com/tv.js"></script>-->
+
+<script src="{{ url_for('static', filename='trading_view.js') }}"></script>
+
+<script>
 
 window.onerror = function (msg, url, line, col, error) {
   const dbg = document.getElementById("debug");
@@ -332,52 +356,54 @@ document.addEventListener("DOMContentLoaded", () => {
 //js_translate_end
 
 
-//js_audio_player_start
-
-const selectMp3 = document.getElementById("select_mp3");
-const audioPlayer = document.getElementById("audio_player");
-const audioSource = document.getElementById("audio_source");
-
-if (selectMp3 && audioPlayer && audioSource) {
-  selectMp3.addEventListener("change", () => {
-    audioSource.src = selectMp3.value;
-    audioPlayer.load();
-  });
-}
-
-//js_audio_player_end
-
-
 //js_tradingview_start
 
-function setNextFriday(){
-const today=new Date();
-const nextFriday=new Date(today);
-let daysUntilFriday=(5-today.getDay()+7)%7;
-if(daysUntilFriday===0) daysUntilFriday=7;
-nextFriday.setDate(today.getDate()+daysUntilFriday);
+document.addEventListener("DOMContentLoaded", () => {
+  const container = document.getElementById("div_tradingview");
+  container.style.height = "300px";
 
-/*
-document.getElementById("exp-month").value=nextFriday.getMonth()+1;
-document.getElementById("exp-day").value=nextFriday.getDate();
-*/
+  const params = new URLSearchParams(window.location.search);
+  const symbol = params.get("symbol") || "AMEX:SPY"; // fallback
 
-const targetDate = new Date();
-if (targetDate.getDay() !== 5) {
-    const daysUntilFriday = (5 - targetDate.getDay() + 7) % 7;
-    targetDate.setDate(targetDate.getDate() + daysUntilFriday);
-}
-
-document.getElementById("exp-month").value = targetDate.getMonth() + 1;
-document.getElementById("exp-day").value = targetDate.getDate();
-
-document.getElementById("exp-year").value=String(nextFriday.getFullYear()).slice(-2);
-generateURL();
-}
-window.onload=setNextFriday;
+  new TradingView.widget({
+    autosize: true,
+    symbol: symbol,
+    interval: "D",
+    timezone: "Etc/UTC",
+    theme: "light",
+    style: "1",
+    locale: "en",
+    toolbar_bg: "#f1f3f6",
+    enable_publishing: false,
+    allow_symbol_change: false,
+    container_id: "div_tradingview"
+  });
+});
 
 //js_tradingview_end
 
+
+/*
+//js_tradingview_start
+
+document.addEventListener("DOMContentLoaded", () => {
+  new TradingView.widget({
+    autosize: true,
+    symbol: "AMEX:SPY",
+    interval: "D",
+    timezone: "Etc/UTC",
+    theme: "light",
+    style: "1",
+    locale: "en",
+    toolbar_bg: "#f1f3f6",
+    enable_publishing: false,
+    allow_symbol_change: false,
+    container_id: "div_tradingview"
+  });
+});
+
+//js_tradingview_end
+*/
 
 //js_countdown_start
 
@@ -623,40 +649,9 @@ select_link.onchange = () => {
 
 
 
-/* ------------------ TradingView Options ------------------ */
-new TradingView.widget({
-  "autosize": true,
-  //"symbol": "NASDAQ:AAPL",
-  "symbol": "AMEX:SPY",
-  "interval": "1",
-  "timezone": "Etc/UTC",
-  "theme": "light",
-  "style": "1",
-  "locale": "en",
-  "toolbar_bg": "#f1f3f6",
-  "enable_publishing": false,
-  "withdateranges": true,
-  "hide_side_toolbar": false,
-  "allow_symbol_change": true,
-  "container_id": "tradingview_abc123"
-});
-
-function generateURL() {
-  const symbol = document.getElementById('symbol').value;
-  let strikePrice = document.getElementById('strike-price').value;
-  if(!strikePrice.includes('.0')) strikePrice += '.0';
-  const callPut = document.getElementById('call-put').value;
-  const expDay = document.getElementById('exp-day').value.padStart(2,'0');
-  const expMonth = document.getElementById('exp-month').value.padStart(2,'0');
-  const expYear = document.getElementById('exp-year').value;
-  const optionsSymbol = `${symbol}${expYear}${expMonth}${expDay}${callPut}${strikePrice}`;
-  const url = `https://www.tradingview.com/chart/?symbol=OPRA%3A${encodeURIComponent(optionsSymbol)}`;
-  document.getElementById('generated-url').innerHTML = `Generated URL: <a href="${url}" target="_blank">${url}</a>`;
-}
-
-
-
 //js_nonprofit_start
+
+
 function open_nonprofit() {
   const searchTerm = document.getElementById("input_nonprofit").value;
   if(searchTerm) {
@@ -895,27 +890,19 @@ function open_used(){
   urls.forEach(url=>window.open(url.replace("__used__",encodeURIComponent(query)),'_blank'));
 }
 
+/*
 document.getElementById("book_stuff").onclick = ()=> {
   [
    //"https://play.google.com/books",
    //radio_station_online,//orchestral?
-   epub_to_speech_site,
+   "https://app.readifyai.com/library",
+   //epub_to_speech_site,
    ].forEach(url=>window.open(url,'_blank'));
 }
 
-document.getElementById("browse").onclick = ()=> {
-  [
-   "https://play.google.com/books",
-   "https://docs.google.com/spreadsheets/d/1Xkx2vUOwBQxOT_iouuOGcNCV9EbjsEU58OR3Z7BJLws/edit?pli=1&gid=207632431#gid=207632431",
-   "https://x.com/home",
-   "https://www.reddit.com/message/inbox/",
-   "https://www.facebook.com/",
+*/
 
-   //"https://www.facebook.com/marketplace/103795126325698/search?deliveryMethod=local_pick_up&sortBy=price_ascend&query=bicycle&exact=false",
-   "https://keep.google.com/"
 
-   ].forEach(url=>window.open(url,'_blank'));
-}
 
 //js_coq10_start
 
@@ -976,6 +963,7 @@ https://www.pythonanywhere.com/user/info34/consoles/47686754/
 */
 
 </script>
+</body>
 </html>
 
 
