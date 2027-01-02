@@ -191,6 +191,35 @@ document.addEventListener("DOMContentLoaded", () => {
 <!--html_translate_start-->
 
 
+<button onclick="readSelection()">Read Highlighted Text</button>
+
+<script>
+
+let voices=[];
+window.speechSynthesis.onvoiceschanged=()=>{
+voices=speechSynthesis.getVoices();
+};
+function detectLanguage(t){
+if(/[éèêàçùô]/i.test(t))return"fr";
+if(/[äöüß]/i.test(t))return"de";
+return"en";
+}
+function readSelection(){
+const s=window.getSelection().toString().trim();
+if(!s){
+alert("Highlight some text first.");
+return;
+}
+const lang=detectLanguage(s);
+const v=voices.find(x=>x.lang.startsWith(lang));
+const u=new SpeechSynthesisUtterance(s);
+if(v)u.voice=v;
+speechSynthesis.cancel();
+speechSynthesis.speak(u);
+}
+
+</script>
+
 
 <!--html_audio_player_start-->
 <div id="audio_player"></div>
@@ -682,7 +711,9 @@ function open_nonprofit() {
 const words_100 = "all answers you give in the future in this chat will be max 100 words...";
 const search_engines = {
   bing:{part1:"https://www.bing.com/search?q=",part3:""},
-  bingAI_100_words:{part1:`https://www.bing.com/copilotsearch?q=${words_100}`,part3:""},
+  bing_AI_100_words:{part1:`https://www.bing.com/copilotsearch?q=${words_100}`,part3:""},
+  bing_AI_code_unlimited:{part1:`https://www.bing.com/copilotsearch?q=`,part3:""},
+
   books:{part1:"https://www.google.com/search?q=give+me+2+tables+with+historical+books+most+known+about ",part3:" with+word+count+and+year+written+in+table%2C+sort+by+least+amount+of+words+to+most%2C+one+table+has+max+100k+words%2C+the+other+no+max&rlz=1CANCLQ_enUS1247&oq=give+me+2+tables+with+historical+books+most+known+about+German+Peasants%27+War+with+word+count+and+year+written+in+table%2C+sort+by+least+amount+of+words+to+most%2C+one+table+has+max+100k+words%2C+the+other+no+max&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIHCAEQIRiPAjIHCAIQIRiPAtIBCDQyNDZqMGo3qAIAsAIA&sourceid=chrome&source=chrome.ob&ie=UTF-8"},
   chat_100_words:{part1:`https://chat.openai.com/?q=${words_100},`,part3:""},
   chat_infinite_words:{part1:"https://chat.openai.com/?q=",part3:""},
