@@ -288,13 +288,12 @@ document.addEventListener("DOMContentLoaded", () => {
 //js_audio player volume is just at 10%_end
 
 
-
 //js_translate_start
-(function() {
+(function () {
   const container = document.getElementById("translator-app");
   container.style.cssText = "max-width: 450px; font-family: sans-serif;";
 
-  // Create Input Box
+  // Input
   const inputLabel = document.createElement("label");
   inputLabel.innerHTML = "<strong>text to translate:</strong>";
   const inputBox = document.createElement("textarea");
@@ -302,63 +301,66 @@ document.addEventListener("DOMContentLoaded", () => {
   inputBox.style.cssText = "width: 100%; margin-top: 4px; box-sizing: border-box;";
   inputBox.placeholder = "Type text here...";
 
-  // Create Button Container
+  // Buttons container
   const btnGroup = document.createElement("div");
-  btnGroup.style.cssText = "display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0;";
+  btnGroup.style.cssText = "display: flex; flex-direction: column; gap: 8px; margin: 10px 0;";
 
-  // Define the 4 translation directions
-  const directions = [
-    { label: "English → French", pair: "en|fr" },
-    { label: "French → English", pair: "fr|en" },
-    { label: "English → German", pair: "en|de" },
-    { label: "German → English", pair: "de|en" }
-  ];
-
-  // Create Output Box
+  // Output
   const outputLabel = document.createElement("label");
   outputLabel.innerHTML = "<strong>translated text:</strong>";
   const outputBox = document.createElement("textarea");
-  outputBox.rows = 4;
+  outputBox.rows = 6;
   outputBox.readOnly = true;
   outputBox.style.cssText = "width: 100%; margin-top: 4px; box-sizing: border-box;";
-  outputBox.placeholder = "Translation will appear here...";
+  outputBox.placeholder = "Translations will appear here...";
 
-  // Translation function
-  async function runTranslation(langPair) {
-    const text = inputBox.value;
-    if (!text.trim()) return;
-
-    outputBox.value = "Translating...";
-    const endpoint = "https://" + "api.mymemory.translated.net/get";
-    const query = "?q=" + encodeURIComponent(text) + "&langpair=" + langPair;
+  // Helper: call MyMemory API
+  async function translate(text, from, to) {
+    const endpoint = "https://api.mymemory.translated.net/get";
+    const query = "?q=" + encodeURIComponent(text) + "&langpair=" + from + "|" + to;
 
     try {
       const response = await fetch(endpoint + query);
       const data = await response.json();
-
-      if (data.responseData && data.responseData.translatedText) {
-        outputBox.value = data.responseData.translatedText;
-      } else {
-        outputBox.value = "API Error: " + (data.responseDetails || "Unknown error");
-      }
-    } catch (error) {
-      outputBox.value = "Network error: " + error.message;
+      return data.responseData?.translatedText || "(error)";
+    } catch (e) {
+      return "(network error)";
     }
   }
 
-  // Generate the 4 buttons dynamically
-  directions.forEach(dir => {
+  // Main function: translate into two languages
+  async function runDualTranslation(fromLang, toLang1, toLang2) {
+    const text = inputBox.value.trim();
+    if (!text) return;
+
+    outputBox.value = "Translating...";
+
+    const t1 = await translate(text, fromLang, toLang1);
+    const t2 = await translate(text, fromLang, toLang2);
+
+    outputBox.value =
+      `${fromLang.toUpperCase()} → ${toLang1.toUpperCase()}:\n${t1}\n\n` +
+      `${fromLang.toUpperCase()} → ${toLang2.toUpperCase()}:\n${t2}`;
+  }
+
+  // Three buttons
+  const buttons = [
+    { label: "English → French & German", from: "en", to1: "fr", to2: "de" },
+    { label: "German → English & French", from: "de", to1: "en", to2: "fr" },
+    { label: "French → German & English", from: "fr", to1: "de", to2: "en" }
+  ];
+
+  buttons.forEach(b => {
     const btn = document.createElement("button");
-    btn.textContent = dir.label;
-    btn.style.cssText = "padding: 8px 12px; cursor: pointer; flex: 1 1 45%;";
-    btn.onclick = () => runTranslation(dir.pair);
+    btn.textContent = b.label;
+    btn.style.cssText = "padding: 8px 12px; cursor: pointer;";
+    btn.onclick = () => runDualTranslation(b.from, b.to1, b.to2);
     btnGroup.appendChild(btn);
   });
 
-  // Assemble everything inside the container
+  // Assemble UI
   container.append(inputLabel, inputBox, btnGroup, outputLabel, outputBox);
 })();
-
 //js_translate_end
 
 
@@ -591,6 +593,7 @@ const array_links = [
   ["mp4 to mp3 converter","https://cloudconvert.com/mp4-to-mp3"],
   ["newsmax2", "https://rumble.com/v60552h-newsmax2-live-real-news-for-real-people.html"],
   ["nonprofit", "https://apps.irs.gov/app/eos/"],
+  ["pdf-splitter","https://tools.pdf24.org/en/split-pdf"],
   ["pdf to epub converter","https://cloudconvert.com/pdf-to-epub"],
   ["pixlr editor", "https://pixlr.com/editor/"],
   ["play google","https://play.google.com/store/games?device=windows&pli=1"],
